@@ -1,0 +1,90 @@
+import { toRefs } from "@vueuse/core";
+
+export type Settings = {
+  search: boolean;
+  size: "small" | "medium" | "large";
+  compact: boolean;
+  menuWidth: number;
+  smallerScrollbars: boolean;
+  showTimestamp: boolean;
+  showStd: boolean;
+  showAllContainers: boolean;
+  lightTheme: "auto" | "dark" | "light";
+  hourStyle: "auto" | "24" | "12";
+  dateLocale: "auto" | "en-US" | "en-GB" | "de-DE" | "en-CA";
+  softWrap: boolean;
+  collapseNav: boolean;
+  collapseCloudRail: boolean;
+  automaticRedirect: "instant" | "delayed" | "none";
+  locale: string;
+  groupContainers: "always" | "at-least-2" | "never";
+  showImageUpdateAlert: boolean;
+  showAppIcons: boolean;
+  highlightErrors: boolean;
+  terminalFontSize: number;
+  // dashboard table columns the user switched off; the name column cannot be
+  hiddenColumns: string[];
+  movingAverage: boolean;
+};
+export const DEFAULT_SETTINGS: Settings = {
+  search: true,
+  compact: false,
+  size: "medium",
+  menuWidth: 15,
+  smallerScrollbars: false,
+  showTimestamp: true,
+  showStd: false,
+  showAllContainers: false,
+  lightTheme: "auto",
+  hourStyle: "auto",
+  dateLocale: "auto",
+  softWrap: true,
+  collapseNav: false,
+  collapseCloudRail: false,
+  automaticRedirect: "delayed",
+  locale: "",
+  groupContainers: "at-least-2",
+  showImageUpdateAlert: false,
+  showAppIcons: true,
+  highlightErrors: true,
+  terminalFontSize: 13,
+  // Stored as what is hidden, so a column added later shows up unless it is listed here.
+  hiddenColumns: ["uptime", "diskio"],
+  movingAverage: true,
+};
+
+export const settings = useProfileStorage("settings", DEFAULT_SETTINGS);
+
+// @ts-ignore: automaticRedirect is now a string enum, but might be a boolean in older data
+if (settings.value.automaticRedirect === true) {
+  settings.value.automaticRedirect = "delayed";
+  // @ts-ignore: automaticRedirect is now a string enum, but might be a boolean in older data
+} else if (settings.value.automaticRedirect === false) {
+  settings.value.automaticRedirect = "none";
+}
+
+export const {
+  collapseNav,
+  collapseCloudRail,
+  compact,
+  softWrap,
+  hourStyle,
+  dateLocale,
+  lightTheme,
+  showAllContainers,
+  showTimestamp,
+  showStd,
+  smallerScrollbars,
+  showImageUpdateAlert,
+  menuWidth,
+  size,
+  search,
+  locale,
+  automaticRedirect,
+  groupContainers,
+  showAppIcons,
+  highlightErrors,
+  terminalFontSize,
+  hiddenColumns,
+  movingAverage,
+} = toRefs(settings.value);

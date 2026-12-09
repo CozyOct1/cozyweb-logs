@@ -1,0 +1,728 @@
+@import "tailwindcss";
+@import "splitpanes/dist/splitpanes.css" layer(base);
+/* The variable font covers weights 100-800 in one @font-face per subset. The four
+ * static weights needed 24 blocks (4 weights x 6 subsets), which was 28 KB of the
+ * gzipped critical CSS, and downloaded a separate file per weight actually used. */
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@plugin "daisyui";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-green: oklch(0.62 0.119722 158.82);
+  --color-red: oklch(64% 0.218 28.85);
+  --color-purple: oklch(51.49% 0.215 321.03);
+  --color-blue: oklch(65% 0.171 249.5);
+  --color-orange: oklch(85% 0.186 48.13);
+
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+/* Sets padding-top outright, and is emitted after the core spacing utilities, so
+ * it BEATS `pt-*`/`py-*` on the same element and collapses the padding to 0 where
+ * there is no inset. Put it on a wrapper instead of next to a padding utility. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Fill for floating chrome on a phone (the tab bar, the log header, bottom sheets):
+ * the iOS 26+ glass look. It lands on a near-opaque base-200 first, so a browser
+ * without backdrop-filter still gets a readable solid surface, and anyone who asked
+ * for reduced transparency gets that same solid surface on purpose. Fill only:
+ * border and shadow are the element's own, since a full-width bar wants neither. */
+@utility frosted {
+  background-color: color-mix(in oklab, var(--color-base-200) 96%, transparent);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklab, var(--color-base-200) 62%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-base-200);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@custom-variant max-h-500 {
+  @media (max-height: 500px) {
+    @slot;
+  }
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: oklch(25% 0 0);
+  --color-base-200: oklch(18% 0 0);
+  --color-base-300: oklch(11% 0 0);
+  --color-base-content: oklch(89.23% 0 0);
+  --color-primary: oklch(70.96% 0.143 176.65);
+  --color-primary-content: oklch(98% 0.01 240);
+  --color-secondary: oklch(81.38% 0.1448 90.1243);
+  --color-secondary-content: oklch(98% 0.01 200);
+
+  --color-neutral: oklch(50% 0.05 240);
+  --color-neutral-content: oklch(98% 0.01 240);
+
+  --color-info: var(--color-blue);
+  --color-info-content: oklch(98% 0.01 220);
+
+  --color-success: var(--color-green);
+  --color-success-content: oklch(98% 0.01 140);
+
+  --color-warning: var(--color-orange);
+  --color-success-content: oklch(98% 0.01 140);
+
+  --color-error: var(--color-red);
+  --color-error-content: oklch(98% 0.01 30);
+
+  /* ANSI log palette tuned for legibility on the dark background */
+  --ansi-black: oklch(45% 0 0);
+  --ansi-red: oklch(65% 0.2 25);
+  --ansi-green: oklch(72% 0.16 150);
+  --ansi-yellow: oklch(80% 0.13 85);
+  --ansi-blue: oklch(70% 0.14 250);
+  --ansi-magenta: oklch(68% 0.19 330);
+  --ansi-cyan: oklch(75% 0.11 200);
+  --ansi-white: oklch(89% 0 0);
+  --ansi-bright-black: oklch(60% 0 0);
+  --ansi-bright-red: oklch(72% 0.2 25);
+  --ansi-bright-green: oklch(82% 0.17 150);
+  --ansi-bright-yellow: oklch(88% 0.14 95);
+  --ansi-bright-blue: oklch(78% 0.13 250);
+  --ansi-bright-magenta: oklch(75% 0.19 330);
+  --ansi-bright-cyan: oklch(85% 0.11 200);
+  --ansi-bright-white: oklch(100% 0 0);
+
+  --radius-selector: 1rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+
+  --border: 1px;
+
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97% 0 0);
+  --color-base-300: oklch(90% 0 0);
+  --color-base-content: oklch(33% 0 0);
+  --color-primary: oklch(79.96% 0.143 176.65);
+  --color-primary-content: oklch(98% 0.01 240);
+  --color-secondary: oklch(82.67% 0.15380739746702807 77.82);
+  --color-secondary-content: oklch(98% 0.01 200);
+
+  --color-neutral: oklch(50% 0.05 240);
+  --color-neutral-content: oklch(98% 0.01 240);
+
+  --color-info: var(--color-blue);
+  --color-info-content: oklch(98% 0.01 220);
+
+  --color-success: var(--color-green);
+  --color-success-content: oklch(98% 0.01 140);
+
+  --color-warning: var(--color-orange);
+  --color-success-content: oklch(98% 0.01 140);
+
+  --color-error: var(--color-red);
+  --color-error-content: oklch(98% 0.01 30);
+
+  /* ANSI log palette tuned for legibility on the light background */
+  --ansi-black: oklch(25% 0 0);
+  --ansi-red: oklch(52% 0.2 25);
+  --ansi-green: oklch(52% 0.15 150);
+  --ansi-yellow: oklch(60% 0.13 75);
+  --ansi-blue: oklch(50% 0.17 255);
+  --ansi-magenta: oklch(50% 0.2 330);
+  --ansi-cyan: oklch(55% 0.1 210);
+  --ansi-white: oklch(70% 0 0);
+  --ansi-bright-black: oklch(45% 0 0);
+  --ansi-bright-red: oklch(58% 0.21 25);
+  --ansi-bright-green: oklch(58% 0.16 150);
+  --ansi-bright-yellow: oklch(62% 0.13 85);
+  --ansi-bright-blue: oklch(55% 0.16 255);
+  --ansi-bright-magenta: oklch(56% 0.2 330);
+  --ansi-bright-cyan: oklch(60% 0.1 210);
+  --ansi-bright-white: oklch(85% 0 0);
+
+  --radius-selector: 1rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+
+  --border: 1px;
+
+  --depth: 0;
+  --noise: 0;
+}
+
+/* The classes ansi_up emits for the 16 standard colors (assets/utils/ansi.ts), bound to the
+ * per-theme palette above. 256-color and truecolor values arrive inline. */
+.ansi-black-fg {
+  color: var(--ansi-black);
+}
+.ansi-red-fg {
+  color: var(--ansi-red);
+}
+.ansi-green-fg {
+  color: var(--ansi-green);
+}
+.ansi-yellow-fg {
+  color: var(--ansi-yellow);
+}
+.ansi-blue-fg {
+  color: var(--ansi-blue);
+}
+.ansi-magenta-fg {
+  color: var(--ansi-magenta);
+}
+.ansi-cyan-fg {
+  color: var(--ansi-cyan);
+}
+.ansi-white-fg {
+  color: var(--ansi-white);
+}
+.ansi-bright-black-fg {
+  color: var(--ansi-bright-black);
+}
+.ansi-bright-red-fg {
+  color: var(--ansi-bright-red);
+}
+.ansi-bright-green-fg {
+  color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-fg {
+  color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-fg {
+  color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-fg {
+  color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-fg {
+  color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-fg {
+  color: var(--ansi-bright-white);
+}
+.ansi-black-bg {
+  background-color: var(--ansi-black);
+}
+.ansi-red-bg {
+  background-color: var(--ansi-red);
+}
+.ansi-green-bg {
+  background-color: var(--ansi-green);
+}
+.ansi-yellow-bg {
+  background-color: var(--ansi-yellow);
+}
+.ansi-blue-bg {
+  background-color: var(--ansi-blue);
+}
+.ansi-magenta-bg {
+  background-color: var(--ansi-magenta);
+}
+.ansi-cyan-bg {
+  background-color: var(--ansi-cyan);
+}
+.ansi-white-bg {
+  background-color: var(--ansi-white);
+}
+.ansi-bright-black-bg {
+  background-color: var(--ansi-bright-black);
+}
+.ansi-bright-red-bg {
+  background-color: var(--ansi-bright-red);
+}
+.ansi-bright-green-bg {
+  background-color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-bg {
+  background-color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-bg {
+  background-color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-bg {
+  background-color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-bg {
+  background-color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-bg {
+  background-color: var(--ansi-bright-white);
+}
+
+@utility input {
+  @apply outline-hidden!;
+  &.input-ghost {
+    @apply focus:border-transparent;
+  }
+}
+
+@utility btn {
+  &:not(.btn-primary):not(.btn-secondary) {
+    @apply hover:bg-base-100;
+  }
+}
+
+/* daisyUI darkens the ghost button's border on hover, which reads as a
+ * near-black ring on the dark theme. Use a theme-aware base-content tint so the
+ * hover ring stays visible and legible in both themes (light on dark, dark on
+ * light) instead of a fixed near-black. */
+.btn-ghost:hover {
+  border-color: color-mix(in oklab, var(--color-base-content) 40%, transparent) !important;
+}
+
+/* Tinted rather than filled, the same selected row as the sidebar's `nav-item`: a
+ * solid primary block competes with the one primary action a surface is allowed. */
+@utility menu {
+  --menu-active-bg: color-mix(in oklab, var(--color-primary) 15%, transparent);
+  --menu-active-fg: var(--color-primary);
+}
+
+/* `badge-soft` is the status chip: bordered, faintly tinted, uppercase mono. With
+ * no tone it is the neutral chip. */
+@utility badge-soft {
+  --badge-soft-color: var(--badge-color, var(--color-base-content));
+  color: var(--badge-color, color-mix(in oklab, var(--color-base-content) 70%, transparent));
+  background-color: color-mix(in oklab, var(--badge-soft-color) 10%, transparent);
+  border-color: color-mix(in oklab, var(--badge-soft-color) 30%, transparent);
+  border-radius: 0.25rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  gap: 0.375rem;
+}
+
+/* The neutral panel: `card card-border bg-base-200/40`. */
+@utility card-border {
+  border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+}
+
+/* --- Sidebar navigation -------------------------------------------------
+ * One vocabulary shared by every nav flavour (hosts, swarm, k8s, custom
+ * groups) so the sidebar reads as one surface no matter which mode Dozzle is
+ * running in. Kept here rather than in scoped blocks because four menu
+ * components and the mobile drawer all draw from it. */
+
+/* Small square affordance for the icon-only controls that live in the sidebar
+ * chrome: back, merge-all, overflow. Pair with `icon-btn` for the press/hover
+ * spring the rest of the app uses. */
+@utility nav-btn {
+  @apply text-base-content/50 hover:bg-base-content/10 hover:text-base-content inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors;
+}
+
+/* A row inside a sidebar overflow dropdown. */
+@utility nav-menu-item {
+  @apply hover:bg-base-300 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors;
+}
+
+@utility nav-menu-panel {
+  @apply rounded-box border-base-content/15 bg-base-200 w-56 border p-1.5 shadow-lg;
+}
+
+/* The panel behind the filter chip and the log actions menus. */
+@utility log-menu-panel {
+  @apply rounded-box border-base-content/10 bg-base-200 w-max min-w-60 border p-1.5 shadow-lg;
+}
+
+@utility animate-bounce-fast {
+  animation: bounce 0.5s 2 both;
+}
+
+@utility link-primary {
+  @apply underline-offset-4 hover:underline;
+}
+
+@layer base {
+  /* One pointer cursor for the whole app.
+   *
+   * Tailwind v4's preflight sets `cursor: default` on buttons, so every control
+   * read as painted on unless it remembered to opt back in, and each new one
+   * had to rediscover that. Anchors with an href already get this from the UA;
+   * this covers the elements the reset takes it away from, plus the handful of
+   * things that behave like buttons without being one.
+   *
+   * Disabled controls are excluded so a dead button still looks dead. */
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  .btn:not(.btn-disabled, :disabled),
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  /* One focus ring for the whole app.
+   *
+   * The UA default is a hard blue that belongs to no theme, and on a nav row
+   * already tinted for the active route a second, differently coloured box
+   * around it reads as a second kind of selection rather than as focus.
+   *
+   * Neutral on purpose: an accent ring would be the same colour the active row
+   * is already wearing, which is exactly the confusion being fixed. */
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-base-content) 40%, transparent);
+    outline-offset: 1px;
+  }
+
+  /* Popover panels come with UA chrome (a border, padding, centering inset) meant for a
+   * standalone dialog. Resetting it in the base layer lets a component's own utilities style
+   * the panel without fighting the reset for source order. */
+  .popover-panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0 solid;
+    padding: 0;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 1rem);
+    background: none;
+    /* The top layer decides where a panel PAINTS, not what it inherits: the element is still
+     * a child of whatever triggered it. A panel hung off a table cell inherited daisyUI's
+     * `white-space: nowrap` and ran its prose straight out the side of its own box, and the
+     * sort menu inside a muted toolbar greyed out every option it had. */
+    color: var(--color-base-content);
+    white-space: normal;
+  }
+
+  /* A popover opened with `sheet` on a phone: pinned to the bottom edge above the home
+   * indicator instead of hung off its trigger, where a thumb can reach every row. */
+  .popover-panel.popover-sheet {
+    inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
+    max-width: none;
+    max-height: 75svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+  }
+
+  .popover-panel.popover-sheet::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .popover-sheet .menu :where(li > a, li > button, li > details > summary) {
+    min-height: 2.75rem;
+  }
+
+  /* What `.dropdown` used to be: a box that wraps a trigger without changing its layout.
+   * It stays positioned because triggers hang badges and status dots off it. */
+  .popover-anchor {
+    position: relative;
+    display: inline-block;
+  }
+
+  @media screen and (max-device-width: 480px) {
+    body {
+      -webkit-text-size-adjust: 100%;
+    }
+  }
+}
+
+/* Reserve the document scrollbar gutter so the layout width stays constant when
+ * a page-level scrollbar appears (e.g. once a container's logs load). Without
+ * this, the width jump makes the percentage-based splitpanes recompute and the
+ * sidebar visibly flicks. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Height the floating tab bar takes out of the bottom of the page on a phone,
+ * inset included. Pages that show it pad their end by this much so the last row
+ * can scroll clear of it. */
+:root {
+  --mobile-tabbar-height: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+/* On a touch screen the page should feel like an app, not a document: no
+ * rubber-banding the whole shell, no grey flash on every tap. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  /* iOS zooms the page into any field under 16px when it takes focus and never
+   * zooms back out. Unlayered so it beats `text-sm` on the input itself. */
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+[class*="shadow-"] {
+  @apply shadow-base-content/8;
+}
+
+.splitpanes--vertical .splitpanes__pane {
+  transition: none !important;
+}
+
+/* CodeMirror autocomplete tooltip styles */
+/* `min-w-96` is 384px, which is wider than the phones the rule editor is opened
+ * on, so the floor gives way to the viewport before it pushes the page sideways. */
+.cm-tooltip {
+  @apply bg-base-200! border-base-content/40! rounded-sm border shadow-md;
+  min-width: min(24rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+}
+
+.cm-tooltip-autocomplete ul {
+  @apply font-sans;
+}
+
+.cm-tooltip-autocomplete ul li {
+  @apply my-1 px-2;
+}
+
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  @apply bg-primary/20 text-base-content!;
+}
+
+.cm-completionLabel {
+  @apply text-base-content!;
+}
+
+.cm-completionDetail {
+  @apply text-base-content/60! ml-2 italic;
+}
+
+.cm-completionMatchedText {
+  @apply text-primary! font-bold no-underline;
+}
+
+.cm-completionIcon {
+  @apply mr-2 opacity-70;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  font-family: var(--font-mono);
+}
+
+.status-pill {
+  @apply inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-xs font-medium tracking-wider uppercase;
+}
+.status-pill-neutral {
+  @apply bg-base-100 border-base-content/15 text-base-content/70;
+}
+.status-pill-success {
+  @apply text-success border-success/30 bg-success/10;
+}
+.status-pill-primary {
+  @apply text-primary border-primary/30 bg-primary/10;
+}
+.status-pill-secondary {
+  @apply text-secondary border-secondary/30 bg-secondary/10;
+}
+.status-pill-warning {
+  @apply text-warning border-warning/30 bg-warning/10;
+}
+.status-pill-error {
+  @apply text-error border-error/30 bg-error/10;
+}
+
+/* --- Log toolbar menus ----------------------------------------------------
+ * The filter chip and the actions menu over a log view share one row
+ * vocabulary, and the filter rows render inside both, so it lives here rather
+ * than in either component's scoped block. Goes on the `ul.menu`. */
+
+/* Section headers replace hairline dividers: they separate and label at the
+ * same time. The first one has nothing above it to divide from. */
+.log-menu li.section {
+  @apply text-base-content/40 border-base-content/10 mt-1.5 border-t px-2 pt-2 pb-1 text-[10px] font-semibold tracking-wider uppercase;
+}
+
+.log-menu li.section.warn {
+  @apply text-warning/90;
+}
+
+/* daisyUI pads every direct child of a menu li as if it were a clickable row,
+ * which squeezes a status dot or spinner in a header down to nothing. */
+.log-menu li.section > * {
+  @apply p-0;
+}
+
+.log-menu li.section:first-child {
+  @apply mt-0 border-t-0 pt-1;
+}
+
+.log-menu :where(a, button, summary) {
+  @apply whitespace-nowrap;
+}
+
+/* One icon size for every row, so labels line up on a single text column. */
+.log-menu > li > :where(a, button, summary) > svg,
+.log-menu > li > details > summary > svg {
+  @apply size-4 shrink-0 opacity-70;
+}
+
+/* A collapsed submenu's current value, in the trailing grid column daisyUI
+ * reserves next to the disclosure chevron. */
+.log-menu .value {
+  @apply text-base-content/40 text-xs tabular-nums;
+}
+
+/* daisyUI's .menu is fit-content, so a nested submenu shrinks to its content
+ * and the hover highlight stops short of the dropdown's edge. */
+.log-menu li ul {
+  margin-inline-start: 0;
+  width: 100%;
+  &:before {
+    display: none;
+  }
+}
+
+/* Solid level colors keep white labels in the light theme. warn is a light
+ * orange, where dark text has better contrast, so it keeps the default. */
+[data-theme="light"]
+  .log-menu
+  .badge:is(
+    [data-level="info"],
+    [data-level="debug"],
+    [data-level="trace"],
+    [data-level="error"],
+    [data-level="fatal"]
+  ) {
+  color: oklch(100% 0 0) !important;
+}
+
+/* --- Icon button motion ---------------------------------------------------
+ * Icon-only buttons get a small spring on hover and a press-in on click. The
+ * transform sits on the glyph rather than the button so the circle and border
+ * are left alone. This includes daisyUI `swap` icons: swap-rotate animates the
+ * standalone `rotate` property, which composes with `transform` rather than
+ * fighting it (swap-flip, which does use `transform`, is unused here).
+ *
+ * `btn-circle` and `btn-square` are icon-only by definition; `.icon-btn` opts
+ * in a bare <button>/<a> or a daisyUI button that is icon-only without being
+ * one of those shapes.
+ *
+ * Everything composes through custom properties instead of competing
+ * `transform` declarations, so a per-icon flavour below only has to set a
+ * variable and never has to out-specify the generic hover rule. */
+:is(.btn-circle, .btn-square, .icon-btn) :where(svg, img) {
+  --icon-scale: 1;
+  --icon-rotate: 0deg;
+  --icon-lift: 0px;
+  transform: translateY(var(--icon-lift)) rotate(var(--icon-rotate)) scale(var(--icon-scale));
+  /* Includes the standalone rotate/scale/translate properties so a Tailwind
+   * `rotate-180` toggle on the glyph keeps animating rather than snapping, and
+   * opacity so this rule winning over daisyUI's `.swap > *` does not kill the
+   * swap crossfade. */
+  transition-property: transform, rotate, scale, translate, opacity;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:is(.btn-circle, .btn-square, .icon-btn):hover :where(svg, img) {
+  --icon-scale: 1.15;
+}
+
+:is(.btn-circle, .btn-square, .icon-btn):active :where(svg, img) {
+  --icon-scale: 0.92;
+}
+
+/* Per-icon flavours, opted into by the icon itself. */
+.btn:hover .icon-spin {
+  --icon-rotate: 90deg;
+}
+
+.btn:hover .icon-float {
+  --icon-lift: -2px;
+}
+
+/* The two animated flavours restate the hover scale in their keyframes so they
+ * settle at the same size the generic hover rule would have given them. */
+.btn:hover .icon-wiggle {
+  animation: icon-wiggle 600ms ease-in-out;
+}
+
+.btn:hover .icon-ring {
+  animation: icon-ring 700ms ease-in-out;
+  transform-origin: top center;
+}
+
+@keyframes icon-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1.15);
+  }
+  25% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(10deg) scale(1.15);
+  }
+  80% {
+    transform: rotate(-5deg) scale(1.15);
+  }
+}
+
+@keyframes icon-ring {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1.15);
+  }
+  15% {
+    transform: rotate(14deg) scale(1.15);
+  }
+  35% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  55% {
+    transform: rotate(8deg) scale(1.15);
+  }
+  75% {
+    transform: rotate(-4deg) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn-circle, .btn-square, .icon-btn) :where(svg, img),
+  .btn:hover .icon-wiggle,
+  .btn:hover .icon-ring {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

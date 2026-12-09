@@ -1,0 +1,976 @@
+syntax = "proto3";
+
+package cloud;
+
+option go_package = "github.com/amir20/dozzle/proto/cloud";
+
+service CloudToolService {
+  // Dozzle sends ToolResponse, cloud sends ToolRequest
+  rpc ToolStream(stream ToolResponse) returns (stream ToolRequest);
+
+  // Dozzle-initiated unary call: search log lines this instance has streamed
+  // to Cloud (gated by streamLogs opt-in). Cloud scopes the query server-side
+  // to the (user_id, api_key_id) derived from the authenticated connection;
+  // Dozzle does NOT pass any identity fields in the request.
+  rpc SearchLogs(SearchLogsRequest) returns (SearchLogsResponse);
+
+  // Dozzle-initiated unary call: fetch alerts that fired for these containers
+  // inside a time window, so the log viewer can merge them into the stream as
+  // the user scrolls back. Like SearchLogs, cloud scopes the query server-side
+  // to the (user_id, api_key_id) derived from the authenticated connection;
+  // Dozzle passes no identity fields. Unlike SearchLogs this does NOT require
+  // the streamLogs opt-in — alerts live in cloud's own database rather than
+  // the log store, so they exist for anyone who linked cloud and configured a
+  // subscription.
+  rpc GetAlerts(GetAlertsRequest) returns (GetAlertsResponse);
+
+  // Dozzle-initiated unary call: what fired lately anywhere on this instance.
+  // GetAlerts answers "what fired inside this scroll window, for these
+  // containers", which is what the viewer needs and only the viewer needs.
+  // The notifications page and the container dot ask the opposite question and
+  // never know a container list up front. Scoped server-side to the
+  // (user_id, api_key_id) on the connection, like everything else here.
+  rpc GetRecentAlerts(GetRecentAlertsRequest) returns (GetAlertsResponse);
+
+  // Dozzle-initiated unary call: the container updates Cloud recorded lately on
+  // this instance, with its verdict on each, for the megaphone. Dozzle keeps
+  // its own updates only until a restart; this is what survives one. Scoped
+  // server-side to the (user_id, api_key_id) on the connection. Cloud has never
+  // heard of a Dozzle user, so Dozzle narrows the answer to what the viewer may
+  // see.
+  rpc GetRecentDeploys(GetRecentDeploysRequest) returns (GetRecentDeploysResponse);
+
+  // Dozzle-initiated unary call: what Cloud remembers about the error and
+  // warn lines on screen. Dozzle names each line by (container_id, log_id);
+  // Cloud finds the line in the logs it was streamed, groups it into its
+  // pattern, and answers from that container's pattern memory: new, louder
+  // than usual, or known. Needs the streamLogs opt-in (the lines must be in
+  // Cloud to be found). Scoped server-side to the (user_id, api_key_id) on the
+  // connection, like everything else here.
+  rpc GetPatternContext(GetPatternContextRequest) returns (GetPatternContextResponse);
+
+  // Dozzle-initiated unary call: the stats Cloud kept for one container.
+  //
+  // Dozzle holds a rolling 300 samples in the browser and nothing behind it, so
+  // "was it like this an hour ago" has no local answer. Cloud already receives
+  // these samples over StatsBatch; this reads them back. Scoped server-side to
+  // the (user_id, api_key_id) on the connection, like everything else here.
+  rpc GetContainerMetrics(GetContainerMetricsRequest) returns (GetContainerMetricsResponse);
+
+  // One assistant turn, opened by the Dozzle request that started it.
+  //
+  // Deliberately not served over ToolStream. That stream is owned by the
+  // process and has no user on it, so a tool call arriving there cannot be
+  // scoped to whoever asked. This stream is opened by the HTTP handler holding
+  // the browser's SSE response, so cloud sends the turn's tool calls back down
+  // it and Dozzle executes them inside that request, with that user's filter
+  // and roles. Cloud never learns who the user is.
+  rpc Chat(stream ChatClientEvent) returns (stream ChatServerEvent);
+}
+
+// ViewContext is what the user is looking at when they ask. The whole point of
+// asking from inside Dozzle is that nobody should have to name the thing
+// already on their screen.
+message ViewContext {
+  // Route shape: "container", "host", "merged", "stack", "index", …
+  string kind = 1;
+  // The route's own id or name, when it has one.
+  string target = 2;
+  repeated ViewContainer containers = 3;
+  repeated string hosts = 4;
+  // The active search term, empty when the user is not searching.
+  string search = 5;
+  // Levels the user narrowed to. Empty means every level, which is the default
+  // rather than a filter.
+  repeated string levels = 6;
+  // The moment currently in view, unix nanoseconds.
+  int64 visible_at_ns = 7;
+  // True on the historical view rather than the live stream.
+  bool historical = 8;
+  // The lines the user can actually see, oldest last. Sent so the assistant
+  // reads the same window the person is looking at instead of fetching its own
+  // and answering about a different slice of the log.
+  repeated ViewLogLine lines = 9;
+  // The one line the user pointed at, when they asked from a log row rather
+  // than from the composer.
+  ViewLogLine focused = 10;
+}
+
+// ViewLogLine is one line as Dozzle rendered it: already stripped of ANSI and
+// truncated, because this is what the user saw, not what the container wrote.
+message ViewLogLine {
+  int64 timestamp_ns = 1;
+  string level = 2;
+  // Set only on a view that merges several containers, where a line is
+  // ambiguous without it.
+  string container_id = 3;
+  string message = 4;
+}
+
+message ViewContainer {
+  string id = 1;
+  string name = 2;
+  string host = 3;
+}
+
+message ChatTurn {
+  string message = 1;
+  ViewContext view = 2;
+  // Opaque, per-instance reference to the local user, so cloud can keep five
+  // people's threads apart without learning who any of them are. Never a
+  // username: this is an HMAC under a secret that stays on this machine.
+  string user_ref = 3;
+}
+
+message ChatClientEvent {
+  oneof type {
+    ChatTurn turn = 1;
+    // Reuses the ToolStream message so the executor does not fork: same tool
+    // dispatch, different principal.
+    ToolResponse tool_result = 2;
+  }
+}
+
+message ChatServerEvent {
+  oneof type {
+    ChatStatus status = 1;
+    ChatDelta delta = 2;
+    ChatDone done = 3;
+    ChatError error = 4;
+    ToolRequest tool_call = 5;
+    ChatStep step = 6;
+  }
+}
+
+// ChatStep is one entry in the turn's progress trail: a tool call or a model
+// round. Each is sent when it starts and again, same id, when it finishes, so
+// the pane updates it in place. A build that predates it skips the event and
+// keeps showing ChatStatus, which cloud still sends.
+//
+// The pane picks its own words from tool and phase, in the reader's language;
+// label and summary are cloud's English, for a tool or phase it does not know.
+message ChatStep {
+  int32 id = 1;
+  // The tool's name as cloud calls it (search_logs, rpc_inspect_container, …).
+  // Empty for a model round.
+  string tool = 2;
+  // What a model round is doing: reading | reviewing | writing | retrying.
+  // Empty for a tool call.
+  string phase = 3;
+  string label = 4;
+  // What the call was about, from its arguments ("nginx · \"timeout\""). Data,
+  // not prose, so it is shown as it came.
+  string detail = 5;
+  ChatStepState state = 6;
+  // How many results the call returned; 0 is nothing found, -1 a result that
+  // is not a count.
+  int32 count = 7;
+  string summary = 8;
+  int64 duration_ms = 9;
+}
+
+enum ChatStepState {
+  CHAT_STEP_STATE_RUNNING = 0;
+  CHAT_STEP_STATE_DONE = 1;
+  CHAT_STEP_STATE_FAILED = 2;
+}
+
+// ChatStatus is what the assistant is doing right now ("reading logs"), shown
+// while nothing has been written yet.
+message ChatStatus {
+  string text = 1;
+}
+
+message ChatDelta {
+  string text = 1;
+  // Throw away everything shown so far and re-render from the deltas that
+  // follow. Happens on a model fallback, or when a round turned into a tool
+  // call. A flag rather than a sentinel in `text`, which a log line quoted back
+  // by the assistant could otherwise forge.
+  bool reset = 2;
+}
+
+message ChatDone {
+  // Cloud's id for the thread, so a reopened pane returns to it.
+  string session_id = 1;
+}
+
+message ChatError {
+  string message = 1;
+  // 'rate_limit' | 'not_configured' | '' — lets the pane render "you're out of
+  // questions today" as a notice rather than a failure.
+  string code = 2;
+}
+
+message GetRecentAlertsRequest {
+  // Oldest alert to return, unix nanoseconds. 0 lets cloud apply its own
+  // default window rather than making every caller agree on one.
+  int64 since_ts_ns = 1;
+  // Result cap. Default 50, server-capped at 200, matching GetAlerts.
+  int32 limit = 2;
+  // Narrow to the alerts one subscription raised, for the per-rule activity
+  // line on its card. Empty returns every subscription's.
+  string subscription_id = 3;
+  // Include anchors where an already-open incident was still firing. Default
+  // false keeps a long-running incident to a single row.
+  bool include_follow_ups = 4;
+}
+
+message GetRecentDeploysRequest {
+  // Oldest update to return, by when it finished, unix nanoseconds.
+  int64 since_ts_ns = 1;
+  // Result cap, newest first. Default 20, server-capped at 50.
+  int32 limit = 2;
+}
+
+message GetRecentDeploysResponse {
+  repeated RecentDeploy deploys = 1;
+}
+
+// One update as Cloud recorded it. update is the record Dozzle pushed (source
+// as Dozzle sent it), verdict what Cloud made of it since.
+message RecentDeploy {
+  ContainerUpdate update = 1;
+  DeployHit verdict = 2;
+}
+
+message GetContainerMetricsRequest {
+  // Name and host, not the container id: cloud stores these samples keyed by
+  // name so a redeploy continues the same line instead of stranding the old
+  // one. Dozzle resolves the id it was asked about to a name first, which is
+  // also where it checks the caller may see that container at all.
+  string container_name = 1;
+  string host_id = 5;
+  // The window to read, unix nanoseconds. An empty until means now.
+  int64 since_ts_ns = 2;
+  int64 until_ts_ns = 3;
+  // How many points to return. Cloud buckets the window down to this, because
+  // the panel draws a few hundred pixels wide and a day of samples is not.
+  int32 buckets = 4;
+}
+
+message ContainerMetricPoint {
+  int64 ts_ns = 1;
+  // Percent of the container's cores, the same normalisation Dozzle shows.
+  double cpu = 2;
+  // Percent of the container's memory limit.
+  double memory = 3;
+  // Absolute bytes, because a percentage of an unknown limit is not readable.
+  int64 memory_usage = 4;
+}
+
+message GetContainerMetricsResponse {
+  repeated ContainerMetricPoint points = 1;
+  // The bucket width cloud actually used, so the panel can say "1m averages"
+  // rather than implying every point is a sample.
+  int64 bucket_ns = 2;
+}
+
+message ToolRequest {
+  string request_id = 1;
+  oneof type {
+    ListToolsRequest list_tools = 2;
+    CallToolRequest call_tool = 3;
+    CancelStreamRequest cancel_stream = 4;
+  }
+}
+
+message ToolResponse {
+  string request_id = 1;
+  oneof type {
+    ListToolsResponse list_tools = 2;
+    CallToolResponse call_tool = 3;
+    // Unsolicited server-push: batched container log lines streamed from
+    // Dozzle to Cloud for ingestion into VictoriaLogs. request_id is empty
+    // for log batches — they are not replies to a ToolRequest.
+    LogBatch log_batch = 4;
+    // Unsolicited server-push: 30s-windowed container resource metrics.
+    // request_id is empty for stats batches — like log batches, they are not
+    // replies to a ToolRequest.
+    StatsBatch stats_batch = 5;
+    // Unsolicited server-push: one container update Dozzle finished (or rolled
+    // back), so Cloud can watch what the new image does. request_id is empty.
+    ContainerUpdate container_update = 6;
+    // Unsolicited server-push: one container's configuration, when it starts
+    // and once per connection, so Cloud can keep a history of what changed.
+    // request_id is empty.
+    ContainerConfig container_config = 8;
+  }
+  // 7 was image_snapshot, never sent.
+  reserved 7;
+  reserved "image_snapshot";
+}
+
+// One container's configuration as Docker reports it, pushed when the
+// container starts and for every running container when the connection opens.
+// Dozzle sends it again only when it changed, and Cloud keeps a row only when
+// it differs from the last one, so the history is the list of changes.
+//
+// Nothing that can hold a secret is sent. Environment variables never leave
+// Dozzle; label values and the command go only as HMACs keyed by a secret that
+// never leaves the machine, enough to say "this label changed" without the
+// value or a way to guess it. Image, ports, mounts (paths), limits,
+// restart policy and network mode carry no credentials.
+message ContainerConfig {
+  string host = 1;                      // host id the container runs on
+  string name = 2;                      // container name
+  string container_id = 3;
+  string image = 4;                     // image reference (repo:tag)
+  string command_hash = 5;              // HMAC-SHA256 of the command, hex
+  map<string, string> label_hashes = 6; // label key -> HMAC-SHA256 of its value, hex
+  uint64 memory_limit = 7;              // bytes, 0 for none
+  double cpu_limit = 8;                 // cores, 0 for none
+  repeated string ports = 9;
+  repeated string mounts = 10;          // "source:destination[:ro]"
+  string restart_policy = 11;
+  string network_mode = 12;
+  int64 started_at = 13;                // unix nanoseconds
+}
+
+// One container update, pushed by Dozzle after the swap commits or rolls
+// back. The identity of an update is the container it produced: Cloud keys it
+// on (host, name, new_container_id), so an update pushed again on a later
+// connection is recorded once. Digests are not part of the key: to_digest is
+// empty for a locally built image, and a repeat A→B after a rollback reuses
+// the same digest, yet each is a separate update with its own new container.
+//
+// A rolled-back swap is the one exception: it produced no lasting container,
+// and new_container_id is whatever runs the old version again — usually
+// old_container_id itself, which already keys the update that created it.
+// Cloud keys a rolled_back record on (host, name, old_container_id, at)
+// instead.
+//
+// Times are unix nanoseconds, like the other pushed batches.
+message ContainerUpdate {
+  string host = 1;                 // host id the container runs on
+  string name = 2;                 // container name; stable across the swap
+  string old_container_id = 3;     // the container that was replaced
+  string new_container_id = 4;     // the container that replaced it; when rolled_back, the one running the old version again (usually old_container_id)
+  string image_ref = 5;            // image reference (repo:tag); an update keeps it and moves what it resolves to
+  string from_digest = 7;          // repo digest before (sha256:…), empty for a locally built image
+  string to_digest = 8;            // repo digest after (sha256:…), empty for a locally built image
+  string from_image_id = 9;        // local image id before; the rollback target
+  string to_image_id = 10;         // local image id after
+  int64 old_started_at = 11;       // when the old container last started, unix nanoseconds; anchors Cloud's "previous startup" baseline
+  int64 at = 12;                   // when the update finished, unix nanoseconds
+  // Who started it: schedule | rollback, the only updates Dozzle sends. A
+  // rollback is the user undoing an earlier update: it creates a new
+  // container under the same name, keyed like any other update, and Cloud
+  // records it as the user's decision on the update it undoes rather than
+  // judging it as a new deploy.
+  string source = 13;
+  // True when Dozzle's own swap failed its stability check and restored the
+  // old container. Cloud records the verdict and needs no judge.
+  bool rolled_back = 16;
+  // 6 was to_ref, always the same as the ref. 14 was run_id, never set, and
+  // 15 consent, which was always "schedule".
+  reserved 6, 14, 15;
+  reserved "from_ref", "to_ref", "run_id", "consent";
+}
+
+// Batch of log lines from one or more containers. Dozzle pushes these
+// continuously while connected. Cloud routes them to VictoriaLogs scoped
+// to the owning user (derived from the connection's auth).
+message LogBatch {
+  repeated LogBatchEntry entries = 1;
+}
+
+message LogBatchEntry {
+  string host_id = 1;
+  string container_id = 2;
+  string container_name = 3;
+  int64 timestamp_ns = 4;      // unix nanoseconds
+  string message = 5;
+  string stream = 6;           // "stdout" or "stderr"
+  string level = 7;            // "info", "warn", "error", etc. (best-effort)
+  // Deterministic FNV-32a hash of the raw log line, the same id Dozzle
+  // stamps on LogEvent.Id. Cloud indexes this as a non-stream field so
+  // search results can produce a stable permanent link
+  // (/container/:id/time/:datetime?logId=...) that lands the user on
+  // exactly the matching line in the local log viewer.
+  uint32 log_id = 8;
+}
+
+// Batch of windowed container resource metrics. Dozzle aggregates raw ~1Hz
+// stats into fixed windows and pushes one batch per window while connected.
+// Cloud writes them to VictoriaMetrics scoped to the owning user (derived
+// from the connection's auth).
+message StatsBatch {
+  repeated StatsBatchEntry entries = 1;
+}
+
+// One container's metrics for one aggregation window.
+//
+// Series identity on the Cloud side is (host_id, container_name) — there is
+// deliberately no container_id. Container ids churn on every redeploy and each
+// new value would strand the old time series forever; keying on the name means
+// a redeploy continues the same series, which is what a resource chart wants.
+message StatsBatchEntry {
+  string host_id = 1;
+  string container_name = 2;
+  int64 timestamp_ns = 3;         // window END, unix nanoseconds
+
+  // Gauges — arithmetic mean over the window.
+  double cpu_percent = 4;         // normalised 0-100 across cores, NOT per-core
+  double memory_percent = 5;
+  double memory_usage_bytes = 6;
+  // Peak sample in the window. A 30s mean flattens spikes, and spikes are
+  // exactly what an incident chart is read for.
+  double cpu_percent_max = 7;
+  double memory_percent_max = 8;
+
+  // Monotonic counters — the LAST value observed in the window, not a delta.
+  // Cloud stores these as Prometheus counters so PromQL rate()/increase()
+  // handle the reset that happens when a container is recreated.
+  uint64 network_rx_total = 9;
+  uint64 network_tx_total = 10;
+  uint64 disk_read_total = 11;
+  uint64 disk_write_total = 12;
+
+  // Number of raw samples folded into this entry. Windows with zero samples
+  // are never emitted.
+  uint32 samples = 13;
+  // The core count cpu_percent was divided by, so the raw per-core figure
+  // Docker reports stays recoverable downstream.
+  double cpu_cores = 14;
+}
+
+message ListToolsRequest {}
+
+message ListToolsResponse {
+  repeated ToolDefinition tools = 1;
+  string version = 2;
+}
+
+message ToolDefinition {
+  string name = 1;
+  string description = 2;
+  string parameters_json = 3;
+  // scope tells the cloud router how to multiplex calls to this tool. Dozzle
+  // itself has no notion of "multiple instances"; this field lets the router
+  // decide whether to fan out (default), target a specific container/host
+  // inferred from the existing host_id/container_id params, or target the
+  // whole Dozzle instance (in which case the router injects an instance_id
+  // argument into the LLM-facing schema and strips it before forwarding).
+  ToolScope scope = 4;
+  // read_only = true means the tool has no side effects and is safe to fan
+  // out across every connected Dozzle instance when the scope's routing
+  // argument is missing (e.g. list_notifications without instance_id queries
+  // all instances and merges results). Mutating tools (create/delete/deploy/
+  // restart/etc.) must leave this false — the router will require the scope
+  // argument and error if it's missing, so a write never fans out by mistake.
+  bool read_only = 5;
+  // internal = true marks a tool for the cloud's own pipelines, never for a
+  // model: the cloud leaves it out of every LLM tool list. retro_scan reads a
+  // whole day of every container, which is not something a chat turn should
+  // be able to start.
+  bool internal = 6;
+}
+
+enum ToolScope {
+  // Default — treated as INSTANCE. Exists so forward-compat clients without
+  // a scope field don't misroute.
+  TOOL_SCOPE_UNSPECIFIED = 0;
+  // Applies to the whole Dozzle instance (list_hosts, notifications, etc.).
+  // Requires instance_id in the args.
+  TOOL_SCOPE_INSTANCE = 1;
+  // Targets a specific Docker host.
+  // Requires host_id in the args.
+  TOOL_SCOPE_HOST = 2;
+  // Targets a specific container (logs, actions, inspect). Requires
+  // container_id in the args (host_id is typically also present for the
+  // Docker API call inside Dozzle but isn't used for routing).
+  TOOL_SCOPE_CONTAINER = 3;
+}
+
+message CallToolRequest {
+  string name = 1;
+  string arguments_json = 2;
+}
+
+message CallToolResponse {
+  bool success = 1;
+  string error = 2;
+  bool stream = 9;
+  bool end_stream = 10;
+  oneof result {
+    ListHostsResult list_hosts = 3;
+    ListContainersResult list_containers = 4;
+    ContainerStatsResult container_stats = 5;
+    ActionResult action = 6;
+    FetchLogsResult fetch_logs = 7;
+    InspectContainerResult inspect_container = 8;
+    NotificationResult notification = 12;
+    RetroScanResult retro_scan = 13;
+    InspectContainersResult inspect_containers = 14;
+  }
+
+  // 11 was DeployResult deploy, removed with the native compose deploy feature.
+  reserved 11;
+  reserved "deploy";
+}
+
+message CancelStreamRequest {
+  string stream_request_id = 1;
+}
+
+// Host information
+message HostInfo {
+  string id = 1;
+  string name = 2;
+  int32 n_cpu = 3;
+  int64 mem_total = 4;
+  string docker_version = 5;
+  string agent_version = 6;
+  string type = 7;
+  bool available = 8;
+}
+
+message ListHostsResult {
+  repeated HostInfo hosts = 1;
+}
+
+// Container information
+message ContainerInfo {
+  string id = 1;
+  string name = 2;
+  string image = 3;
+  string command = 4;
+  string created = 5;
+  string started_at = 6;
+  string finished_at = 7;
+  string state = 8;
+  string health = 9;
+  string host_name = 10;
+  string host_id = 12;
+  string group = 11;
+  // Set only by check_image_updates; every other listing leaves it empty.
+  ImageUpdate image_update = 13;
+}
+
+// Whether the registry serves a newer image than the one a container runs.
+message ImageUpdate {
+  // up-to-date, update-available, pinned, not-checkable, auth-required,
+  // skipped or unknown (imagecheck.Status).
+  string status = 1;
+  string local_digest = 2;
+  string remote_digest = 3;
+  string reason = 4;
+  // Unix seconds. A cached answer can be hours old; refresh re-asks.
+  int64 checked_at = 5;
+}
+
+message ListContainersResult {
+  repeated ContainerInfo containers = 1;
+}
+
+// Container stats
+message ContainerStatEntry {
+  string id = 1;
+  string name = 2;
+  string host = 3;
+  double cpu_percent = 4;
+  double memory_percent = 5;
+  double memory_usage = 6;
+  double max_cpu_5min = 7;
+  double max_memory_5min = 8;
+  string host_id = 9;
+  uint64 network_rx_total = 10;
+  uint64 network_tx_total = 11;
+  uint64 network_rx_5min = 12;
+  uint64 network_tx_5min = 13;
+}
+
+message ContainerStatsResult {
+  repeated ContainerStatEntry stats = 1;
+}
+
+// Container logs
+message LogEntry {
+  int64 timestamp = 1;
+  string message = 2;
+  string stream = 3;  // "stdout" or "stderr"
+  string level = 4;   // "info", "warn", "error", etc.
+}
+
+message FetchLogsResult {
+  string container_name = 1;
+  repeated LogEntry entries = 2;
+}
+
+// Container inspect result
+message InspectContainerResult {
+  string id = 1;
+  string name = 2;
+  string image = 3;
+  string command = 4;
+  string created = 5;
+  string started_at = 6;
+  string finished_at = 7;
+  string state = 8;
+  string health = 9;
+  string host_name = 10;
+  string host_id = 19;
+  map<string, string> labels = 11;
+  uint64 memory_limit = 12;
+  double cpu_limit = 13;
+  reserved 14;
+  reserved "env";
+  repeated string ports = 15;
+  repeated string mounts = 16;
+  string restart_policy = 17;
+  string network_mode = 18;
+  int32 restart_count = 20;
+  bool oom_killed = 21;
+  int32 exit_code = 22;
+  // The same mounts as `mounts`, in order, with whether each is writable.
+  // `mounts` keeps its "source:destination (type)" strings for older readers.
+  // Empty from a Dozzle that predates this field.
+  repeated ContainerMount mount_details = 23;
+  // The most recent healthcheck runs, oldest first, read live from the
+  // engine. Empty when the container has no healthcheck, the host cannot read
+  // them (k8s, an older agent), or the read failed.
+  repeated HealthProbe health_log = 24;
+}
+
+// One healthcheck run from Docker's State.Health.Log. output is clipped.
+message HealthProbe {
+  string start = 1;
+  string end = 2;
+  int32 exit_code = 3;
+  string output = 4;
+}
+
+// inspect_containers: inspect_container for every visible container in one
+// call, for the cloud's own pipelines. One round trip instead of one per
+// container, which is what a slow link to the cloud makes expensive.
+message InspectContainersResult {
+  repeated InspectContainerResult containers = 1;
+  // The deadline ended the pass; containers it never reached are left out.
+  bool deadline_exceeded = 2;
+  // The byte cap was hit; the containers past it are left out.
+  bool truncated = 3;
+}
+
+message ContainerMount {
+  string source = 1;
+  string destination = 2;
+  string type = 3;
+  bool rw = 4;
+}
+
+// retro_scan: one pass over every visible container's logs since a point in
+// time, for the cloud's first look at a newly linked instance. Each container
+// is read once, all requested levels at once, so counts are true counts rather
+// than the 100-line floors fetch_container_logs gives.
+message RetroScanResult {
+  repeated RetroScanContainer containers = 1;
+  // The total byte cap was hit: some containers kept their counts but lost
+  // lines (lines_truncated says which).
+  bool truncated = 2;
+  // The deadline ended the scan; containers it never reached have
+  // scanned = false.
+  bool deadline_exceeded = 3;
+}
+
+message RetroScanContainer {
+  string id = 1;
+  string name = 2;
+  string host_id = 3;
+  string state = 4;
+  // RFC3339 span actually read: from the requested start, or the container's
+  // start if later, to now or to when it stopped.
+  string from = 5;
+  string to = 6;
+  bool scanned = 7;
+  // Set when the logs could not be read at all (a syslog, gelf, fluentd or none
+  // log driver). Not a scan failure.
+  string error = 8;
+  // True counts per requested level.
+  map<string, int64> level_counts = 9;
+  // The newest matching lines, oldest first, under the per-container byte cap.
+  repeated LogEntry lines = 10;
+  bool lines_truncated = 11;
+  int32 restart_count = 12;
+  bool oom_killed = 13;
+  int32 exit_code = 14;
+}
+
+// Container action result
+message ActionResult {
+  bool success = 1;
+  string container_id = 2;
+  string action = 3;
+  string message = 4;
+}
+
+// Notification/alert tool result (list, create).
+message NotificationResult {
+  bool success = 1;
+  string message = 2;
+}
+
+// Cloud log search.
+message SearchLogsRequest {
+  // Substring/word-filter query. Empty -> empty result. Whitespace-only
+  // is rejected client-side; server treats as empty.
+  string query = 1;
+  // Result cap. Default 20, server-capped at 50.
+  int32 limit = 2;
+  // Pagination cursor: return only hits with timestamp_ns < this value.
+  // 0 = newest. Reserved for future use.
+  int64 before_ts_ns = 3;
+  // Optional filter — narrow to a specific Docker host inside the instance.
+  // Empty = all hosts under this instance.
+  string host_id = 4;
+  // Optional filter — narrow to a specific container.
+  string container_id = 5;
+  // Also return how the matches spread over the window (volume, step_ns).
+  // Set on the first page only: the shape of the window does not change as
+  // the reader pages back through it.
+  bool include_volume = 6;
+  // The query was typed into Dozzle's in-log find, which runs every query as a
+  // regex. Cloud decides how to run it, so changing that needs no Dozzle release.
+  bool regex = 7;
+}
+
+message SearchLogsResponse {
+  repeated SearchLogHit hits = 1;
+  bool has_more = 2;
+  // For pagination: pass back as before_ts_ns to fetch the next page.
+  int64 next_before_ts_ns = 3;
+  // Match counts per (bucket, level) over the whole search window, oldest
+  // first, empty pairs omitted. Only when include_volume was set; empty if
+  // the aggregation failed, which never fails the search itself.
+  repeated SearchVolumeBucket volume = 4;
+  // Bucket width in nanoseconds; 0 when volume is absent.
+  int64 step_ns = 5;
+  // The oldest moment this search can reach: the search window or the plan's
+  // retention, whichever is shorter. Cloud decides it; 0 from an older Cloud.
+  int64 window_start_ns = 6;
+  // Every match in the window. Unset when Cloud could not count it in time.
+  optional int64 total = 7;
+}
+
+message SearchVolumeBucket {
+  int64 timestamp_ns = 1;
+  string level = 2;
+  int64 count = 3;
+}
+
+message SearchLogHit {
+  int64 timestamp_ns = 1;
+  string host_id = 2;
+  string container_id = 3;
+  string container_name = 4;
+  // Full log line as indexed.
+  string message = 5;
+  string stream = 6;
+  string level = 7;
+  // FNV-32a hash of the raw log line — same id Dozzle assigns LogEvent.Id
+  // and exposes via "Copy permalink". Lets the search-result row deep-link
+  // straight to the matching line.
+  uint32 log_id = 8;
+}
+
+// Cloud alert history, merged into the local log stream on scrollback.
+message GetAlertsRequest {
+  // Containers currently in the viewer. Batched into one call because the
+  // viewer fans out over N containers per scroll and must not pay N round
+  // trips to cloud. Empty -> empty result.
+  repeated string container_ids = 1;
+  // Optional filter — narrow to a specific Docker host inside the instance.
+  // Empty = all hosts under this instance.
+  string host_id = 2;
+  // Window to fetch, matching the [from, to] the viewer just loaded logs for.
+  int64 from_ts_ns = 3;
+  int64 to_ts_ns = 4;
+  // Result cap. Default 50, server-capped at 200. A single scroll window
+  // covering a noisy incident can legitimately hold many alerts, so this
+  // ceiling is higher than the log-search one.
+  int32 limit = 5;
+  // Include follow-up anchors — points where an already-open incident was
+  // still firing, as opposed to where it first fired. See AlertHit.is_origin.
+  // Default false keeps a long-running incident to a single card.
+  bool include_follow_ups = 6;
+  // Also return the individual matched events in the window, not just the
+  // alerts they were aggregated into. An alert means a notification was
+  // delivered; an event on its own may have been held back.
+  bool include_events = 7;
+}
+
+message AlertHit {
+  // Opaque, sqids-encoded — never the raw BIGSERIAL, which would leak total
+  // alert counts to anything reading a response or a deep link. Decoding it is
+  // Cloud's business; to Dozzle it is a string to compare and nothing more.
+  string alert_id = 1;
+  string container_id = 2;
+  string host_id = 3;
+  // FNV-32a hash of the log line that triggered this alert — the same id
+  // Dozzle stamps on LogEvent.Id. Lets the viewer splice the alert in
+  // directly after its trigger line instead of guessing from a timestamp.
+  // 0 when the alert is not log-anchored (metric and event alerts).
+  uint32 log_id = 4;
+  // Timestamp to anchor on when log_id is 0, or when the trigger line isn't
+  // in the loaded window.
+  int64 anchor_ts_ns = 5;
+  // Triage's one-line summary. Falls back to the alert title when no
+  // summarizer LLM was involved.
+  string headline = 6;
+  string level = 7;
+  // Raw events folded into this alert, and follow-up batches triage absorbed
+  // silently after it was first sent.
+  int32 event_count = 8;
+  int32 suppressed_count = 9;
+  // Distinct containers this alert spans. > 1 means the incident is wider
+  // than the container currently being viewed.
+  int32 container_count = 10;
+  // Triage's longer write-up. May be empty. Rendered collapsed.
+  string investigation = 11;
+  // 'send_new' | 'fallback' | ''. Never 'suppress' or 'update_existing':
+  // cloud folds those into the incident's original row rather than inserting
+  // one, so every hit is an incident, not a triage decision.
+  string triage_action = 12;
+  // The alert's description — the same prose the Cloud alert page shows under
+  // the headline. Present even when triage wrote no investigation, so it is
+  // usually the only detail a non-triaged alert can offer.
+  string summary = 17;
+  // True when this hit anchors where the incident FIRST fired. False for a
+  // follow-up anchor: cloud appends every folded batch's events to the
+  // original alert, so one incident can have activity in many scroll windows.
+  // The viewer renders a full card at the origin and a compact "still
+  // happening" marker at follow-ups.
+  bool is_origin = 16;
+  int64 created_at_ns = 13;
+  // Bumped every time a follow-up batch folds into this alert. Drives the
+  // "still happening" state on the card.
+  int64 last_activity_at_ns = 14;
+  // Deep link to the alert page in Dozzle Cloud, built from the API key's
+  // app_url. Empty when the key has no app_url configured.
+  string url = 15;
+  // The subscription that raised this alert, so the notifications page can put
+  // activity on the rule that caused it rather than only in a flat list.
+  // Empty for alerts cloud raised without a Dozzle-side rule behind them.
+  string subscription_id = 18;
+}
+
+// One matched event — a notification Dozzle raised because it matched a
+// subscription. Many events aggregate into one alert, so these are far more
+// numerous than hits and the viewer collapses runs of them.
+message EventHit {
+  int64 ts_ns = 1;
+  // FNV-32a hash of the line that matched, 0 for metric and event types.
+  uint32 log_id = 2;
+  string container_id = 3;
+  string host_id = 4;
+  string level = 5;
+  string message = 6;
+  // 'log' | 'metric' | 'event' — the notification's own type.
+  string type = 7;
+  // The incident that absorbed this event; 0 when it never reached an alert.
+  // Opaque, sqids-encoded — see AlertHit.alert_id. Empty when the event never
+  // reached an alert.
+  string alert_id = 8;
+  // True when this event produced no delivered notification of its own: it
+  // arrived after its alert had already been sent and was folded in silently,
+  // or it never became an alert at all.
+  bool suppressed = 9;
+  // Human-readable summary Dozzle wrote when it raised the notification: the
+  // log line for a log event, "CPU: 45.2%, Memory: 61.0%" for a metric, the
+  // lifecycle description for a container event. The only renderable text a
+  // metric or event notification has, since neither carries a log line.
+  string detail = 10;
+  // Set only when type is 'deploy': an image update Dozzle Cloud judged.
+  // container_id is then the container the update created (the 12-character
+  // new_container_id of the ContainerUpdate), and ts_ns when the update
+  // finished. alert_id is empty and suppressed is false.
+  DeployHit deploy = 11;
+}
+
+// What Dozzle Cloud made of one container update, for the update marker in
+// the log stream.
+message DeployHit {
+  // Opaque, sqids-encoded, like AlertHit.alert_id.
+  string deploy_id = 1;
+  // The container name the update was recorded under.
+  string container = 2;
+  // The refs and bare sha256: digests the update moved between. Either digest
+  // is empty for an image built locally.
+  string from_ref = 3;
+  string to_ref = 4;
+  string from_digest = 5;
+  string to_digest = 6;
+  // 'pending' | 'clean' | 'regressed' | 'unsure' | 'rolled_back_by_dozzle'.
+  // 'pending' means the judge has not answered yet.
+  string verdict = 7;
+  // One short sentence on why, for the marker. Empty while pending.
+  string reason = 8;
+  // 'rolled_back' | 'kept' | '': what the person decided on a regression.
+  string decision = 9;
+  // Deep link to the update in Dozzle Cloud. Empty when there is nothing to
+  // open there.
+  string url = 10;
+}
+
+// One log line the viewer is showing, named the way Cloud stored it.
+message PatternLineRef {
+  string container_id = 1;
+  // The FNV-32a line hash Dozzle stamps on every streamed line (LogEvent.id).
+  uint32 log_id = 2;
+}
+
+message GetPatternContextRequest {
+  // Error and warn lines currently shown. Server-capped at 500.
+  repeated PatternLineRef lines = 1;
+  // Window the lines fall in, so Cloud searches only that slice of the store.
+  int64 from_ts_ns = 2;
+  int64 to_ts_ns = 3;
+}
+
+enum PatternStatus {
+  // Seen before at a normal rate. Nothing to say.
+  PATTERN_STATUS_KNOWN = 0;
+  // Never seen on this container before the last day.
+  PATTERN_STATUS_NEW = 1;
+  // Seen before, but at several times its usual hourly rate right now.
+  PATTERN_STATUS_LOUDER = 2;
+  // Memory for this container is too young or has gaps: NEW can't be trusted
+  // yet, so nothing should be shown.
+  PATTERN_STATUS_LEARNING = 3;
+}
+
+// What Cloud remembers about one pattern, and which of the asked lines are it.
+message PatternContext {
+  string container_id = 1;
+  repeated uint32 log_ids = 2;
+  // The collapsed pattern, e.g. "connection refused to <IP4>:<N>". For the
+  // tooltip and for building a filter; never matched against lines by Dozzle.
+  string pattern = 3;
+  string level = 4;
+  PatternStatus status = 5;
+  // Log time of the first line of this pattern Cloud has seen; 0 if never.
+  int64 first_seen_ns = 6;
+  int32 days_seen = 7;
+  // Lines of this pattern in the last hour.
+  double rate_per_hour = 8;
+  // Mean lines per hour over the hours it appeared in.
+  double usual_rate_per_hour = 9;
+  // Reserved for the update the pattern first appeared after.
+  reserved 10;
+  // Reserved for signals pooled across accounts.
+  reserved 20 to 29;
+}
+
+message GetPatternContextResponse {
+  repeated PatternContext patterns = 1;
+}
+
+message GetAlertsResponse {
+  repeated AlertHit hits = 1;
+  // Populated only when include_events is set.
+  repeated EventHit events = 3;
+  // The window held more alerts than the limit allowed. The viewer shows a
+  // "more alerts in this range" affordance rather than paginating — unlike
+  // log search, scrollback windows are already small and bounded.
+  bool truncated = 2;
+}

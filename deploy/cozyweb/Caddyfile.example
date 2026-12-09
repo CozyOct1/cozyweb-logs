@@ -1,0 +1,8 @@
+# Integrate this site block in the shared Caddy configuration.
+logs.cozyweb.cloud {
+    encode gzip
+    basic_auth argon2id {
+        {$COZYWEB_LOGS_AUTH_USER} {$COZYWEB_LOGS_AUTH_HASH}
+    }
+    reverse_proxy dozzle:8080
+}

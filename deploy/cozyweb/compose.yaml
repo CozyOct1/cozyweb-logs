@@ -1,0 +1,79 @@
+services:
+  docker-socket-proxy:
+    image: haproxy:3.2.26-alpine3.24
+    container_name: dozzle-socket-proxy
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    group_add:
+    - ${DOCKER_SOCKET_GID:?Set DOCKER_SOCKET_GID in .env}
+    pids_limit: 64
+    mem_limit: 32m
+    mem_reservation: 8m
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    tmpfs:
+    - /run:size=1m,mode=0755
+    - /var/lib/haproxy:size=1m,mode=0755
+    networks:
+    - dozzle_internal
+    healthcheck:
+      test:
+      - CMD
+      - haproxy
+      - -c
+      - -f
+      - /usr/local/etc/haproxy/haproxy.cfg
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  dozzle:
+    image: amir20/dozzle:v11.4.2
+    container_name: dozzle
+    restart: unless-stopped
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    pids_limit: 128
+    mem_limit: 128m
+    mem_reservation: 32m
+    environment:
+      TZ: Asia/Shanghai
+      DOZZLE_REMOTE_HOST: tcp://docker-socket-proxy:2375
+      DOZZLE_ENABLE_ACTIONS: 'false'
+      DOZZLE_ENABLE_SHELL: 'false'
+      DOZZLE_ENABLE_MCP: 'false'
+      DOZZLE_NO_ANALYTICS: 'true'
+    volumes:
+    - ${COZYWEB_STATE_DIR:-./state}/data:/data
+    ports:
+    - 127.0.0.1:9999:8080
+    networks:
+    - dozzle_internal
+    - dozzle_frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  dozzle_internal:
+    name: dozzle_internal
+    internal: true
+  dozzle_frontend:
+    name: dozzle_frontend

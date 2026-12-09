@@ -1,0 +1,1237 @@
+toolbar:
+  clear: Limpiar
+  download: Descargar
+  download-filtered: Descargar Logs Filtrados
+  search: Buscar
+  inverse-on: Excluir coincidencias (inverso)
+  inverse-off: Incluir coincidencias (normal)
+  invalid-regex: Expresión regular no válida
+  close-search: Cerrar búsqueda
+  move-search: Arrastra para mover
+  search-all-containers: Buscar en todos los contenedores
+  show: Mostrar {std}
+  show-all: Mostrar todo
+  stop: Detener
+  start: Iniciar
+  restart: Reiniciar
+  rollout-restart: "Reiniciar {kind}"
+  rollout-restart-done: "{workload} está desplegando pods nuevos."
+  section-containers: "Contenedores"
+  restart-all: "Reiniciar todos"
+  stop-all: "Detener todos"
+  start-all: "Iniciar todos"
+  bulk-confirm-restart: "¿Reiniciar 1 contenedor? | ¿Reiniciar {count} contenedores?"
+  bulk-confirm-stop: "¿Detener 1 contenedor? | ¿Detener {count} contenedores?"
+  bulk-confirm-start: "¿Iniciar 1 contenedor? | ¿Iniciar {count} contenedores?"
+  bulk-self-skipped: "Se omite el contenedor de Dozzle."
+  bulk-more: "y {count} más"
+  bulk-failed: "No se completó para {names}"
+  update: Actualizar
+  update-service: Actualizar Servicio
+  update-pulling: Descargando última imagen...
+  update-recreating: Recreando contenedor...
+  update-verifying: Comprobando que el nuevo contenedor sigue en marcha...
+  update-rolled-back: El nuevo contenedor no se mantuvo en marcha, así que se restauró el anterior.
+  update-done: Contenedor actualizado correctamente
+  update-up-to-date: Ya está actualizado
+  update-available: "Actualización disponible"
+  check-for-updates: "Buscar actualizaciones"
+  checking-for-updates: "Buscando actualizaciones..."
+  no-updates: "Sin actualizaciones"
+  dismiss-update: "Descartar esta actualización"
+  view-release-notes: "Ver notas de la versión"
+  show-hostname: Mostrar nombre del host
+  show-container-name: Mostrar nombre del contenedor
+  shell: Shell
+  attach: Conectar
+  inspect: "Inspeccionar"
+  copy-permalink: Copiar enlace permanente
+  copy-image: "Copiar etiqueta de imagen"
+  image-version: "{image} es actualmente {version}"
+  pin: "Fijar"
+  unpin: "Dejar de fijar"
+  copy-logs: Copiar registros
+  copy-filtered-logs: Copiar registros filtrados
+  copying-logs: Copiando registros...
+  streams: Flujos
+  levels: Niveles
+  toggle-all-levels: Alternar todos los niveles
+  all: Todos
+  none: Ninguno
+  section-logs: Registros
+  section-filters: Filtros
+  section-display: Visualización
+  section-export: Exportar
+  section-container: Contenedor
+  section-image: Imagen
+  section-workload: "Carga de trabajo"
+action:
+  copy-log: Copiar registro
+  copy-link: Copiar enlace permanente
+  see-in-context: Ver en contexto
+  search-similar: Buscar similares
+  show-details: Mostrar detalles
+  create-alert: Crear alerta
+  ask-about-log: Preguntar sobre este log
+log-details:
+  on-std: en {std}
+  image: Imagen
+  raw-json: JSON sin procesar
+  copy: Copiar
+  download: Descargar JSON
+  fields: Campos
+  field: Campo
+  value: Valor
+  fields-hint: Arrastra para reordenar. Activa o desactiva para mostrarlos u ocultarlos en el flujo de registros.
+  chart-field: "Graficar {field} en Análisis SQL"
+  toggle-all: Alternar todos los campos
+  toggle-field: Mostrar u ocultar en el flujo de registros
+  memory-title: "Nuevo en este contenedor"
+  memory-explain: "Dozzle Cloud no había visto este patrón en este contenedor. Las líneas que solo difieren en números, IDs o direcciones cuentan como un mismo patrón."
+  memory-pattern: "Patrón"
+  memory-first-seen: "Visto por primera vez"
+  memory-first-seen-now: "Con esta línea"
+  memory-last-hour: "Última hora"
+  memory-lines: "Ninguna línea | 1 línea | {count} líneas"
+label:
+  hide-sidebar: "Ocultar la barra lateral"
+  show-sidebar: "Mostrar la barra lateral"
+  host-unreachable: "inaccesible"
+  agent-unreachable: "No se puede contactar con el agente en {endpoint}"
+  agent-outdated: "agente {version}"
+  historical-at: "Registros históricos · {time}"
+  containers: Contenedores
+  container: No contenedores | 1 contenedor | {count} contenedores
+  alert-events: Sin eventos | 1 evento | {count} eventos
+  alert-containers: 1 contenedor | {count} contenedores
+  alert-held-back: "{count} similares retenidos"
+  alert-view-in-cloud: Ver en Dozzle Cloud
+  alert: Alerta
+  alert-details: Detalles
+  event-sent-hint: Dozzle Cloud envió una alerta para esta línea
+  event-suppressed-hint: Dozzle Cloud detectó esta línea pero retuvo la alerta
+  event-metric: Métrica
+  event-container: Contenedor
+  memory-new: "Nuevo"
+  host-count: Sin Hosts | 1 Host | {count} Hosts
+  service: Sin servicios | 1 servicio | {count} servicios
+  services: Servicios
+  running-containers: Contenedores en ejecución
+  all-containers: Todos los contenedores
+  all-namespaces: Todos los espacios de nombres
+  namespaces: Espacios de nombres
+  owners: Propietarios
+  host: Host
+  hosts: Hosts
+  password: Contraseña
+  username: Nombre de usuario
+  or: o
+  container-name: Nombre del contenedor
+  status: Estado
+  created: Creado
+  avg-cpu: Promedio de CPU
+  avg-mem: Promedio de memoria
+  name: Nombre
+  cpu: CPU
+  core: Sin núcleos | 1 núcleo | {count} núcleos
+  disk: Disco
+  disk-io: E/S de disco
+  network: Red
+  reclaimable: Recuperable
+  unused-images: "Imágenes sin usar"
+  unused-volumes: "Volúmenes sin usar"
+  stopped-containers: "Contenedores parados"
+  build-cache: "Caché de build"
+  load: Carga
+  uptime: Tiempo activo
+  mem: MEM
+  pinned: Fijado
+  per-page: Filas por página
+  columns: Columnas
+  moving-average: Usar media móvil
+  sort-by: Ordenar por
+  sort-direction: Cambiar el orden
+  host-menu: Hosts y Contenedores
+  swarm-menu: Servicios y Stacks
+  k8s-menu: Kubernetes
+  group-menu: Grupos Personalizados
+  no-logs: El contenedor aún no tiene registros
+  no-logs-hint: "Todo lo que el contenedor escriba aparecerá aquí de inmediato."
+  search-status:
+    searching: Buscando registros anteriores…
+    matches: "{count} coincidencias"
+    searched-all: "Todos los registros buscados"
+    scanned-to: "hasta {time}"
+    empty: "Ningún registro coincide"
+    empty-hint: "Se buscó en todos los registros. Prueba otro término o borra la búsqueda."
+  show-all-containers: Mostrar todos los contenedores
+  collapse-all: Colapsar todo
+  collapse-group: Colapsar grupo
+  expand-all: Expandir todo
+  more-options: Más opciones
+  groups: Grupos
+tooltip:
+  memory-new: "Dozzle Cloud no había visto este error en este contenedor. Haz clic para verlo en contexto."
+  memory-new-since: "Visto por primera vez en este contenedor: {time}. Haz clic para ver dónde empezó."
+  live-logs: Estos registros están congelados en este momento. Haz clic para seguir la transmisión en vivo.
+  search: Buscar contenedores (⌘ + K, CTRL + K)
+  pin-column: Anclar como columna
+  unpin-column: Desanclar columna
+  merge-stream: Combinar en el flujo
+  merge-stream-hint: Abre un contenedor para combinarlo
+  unmerge-stream: Quitar del flujo
+  merge-all: Fusionar todo en un flujo
+  network-io: "Red: ↑ {tx}/s · ↓ {rx}/s"
+  disk-io: "Disco: ↑ {write}/s · ↓ {read}/s"
+  cpu-usage: "CPU {cpu}% / {cores} núcleos"
+  memory-usage: "Memoria {used} / {total}"
+  disk-layer: "Capa escribible: {size}"
+  disk-volume-shared: "{name}: {size} (compartido por {count} contenedores)"
+  reclaimable-source: "El mismo total que muestra {command}."
+  volumes: Volúmenes
+  volume-unreachable: no accesible desde este host
+  volume-full: "{destination} está al {pct}"
+  open-container-url: "Abrir {url}"
+  agent-version: "Agente de Dozzle {version}"
+  agent-version-mismatch: "El agente {version} y Dozzle {current} tienen versiones distintas. Usa la misma versión en ambos."
+popup:
+  group: Grupo
+  ports: Puertos
+container-status:
+  up: "Activo desde hace {duration}"
+  paused: "En pausa, activo desde hace {duration}"
+  restarting: "Reiniciando, detenido {time}"
+  exited: "Finalizado {time}"
+hint:
+  learn-more: Más información
+  dismiss: No volver a mostrar
+link-hint:
+  title: Enlazar este contenedor
+  description: Dozzle enlaza la interfaz web de un contenedor cuando añade una etiqueta dev.dozzle.url. Añada esto a su archivo compose y reinicie el contenedor.
+  copy: Copiar
+error:
+  page-not-found: Esta página no existe.
+  host-group-not-found: 'No se encontraron hosts en el grupo "{name}"'
+  invalid-auth: El nombre de usuario y la contraseña no son válidos.
+  oauth-failed: Error al iniciar sesión. Inténtalo de nuevo.
+  copy-not-supported: Copiar al portapapeles no está soportado en su navegador
+  copy-insecure: Portapapeles bloqueado en http
+  copy-insecure-hint: Su navegador solo permite el acceso al portapapeles mediante https. Copie el texto manualmente.
+  logs-skipped: Mostrar {total} entradas ocultas
+  container-not-found: Contenedor no encontrado.
+  container-not-found-hint: Puede que se haya eliminado o que su host ya no esté accesible.
+  nothing-running: "No hay nada en ejecución"
+  nothing-running-hint: "Ninguno de los contenedores de esta vista está en ejecución. Los logs aparecerán aquí en cuanto se inicie uno."
+  action-failed: Acción Fallida
+  update-failed: Actualización Fallida
+  unable-to-complete-action: No se pudo completar la acción
+  invalid-action: Acción no válida
+  unable-to-update: No se pudo actualizar el contenedor
+  start-container-first: Inicia primero el contenedor
+  something-went-wrong: Algo salió mal
+  unknown-error: Error desconocido
+  events-stream:
+    title: Error inesperado
+    message: >-
+      Dozzle UI no pudo conectar con la API. Por favor, compruebe la configuración de su red. Si está utilizando un proxy inverso, por favor, asegúrese de que está configurado correctamente.
+  events-timeout:
+    title: Algo no está bien
+    message: >-
+      Dozzle UI se agotó el tiempo de espera al conectarse a la API. Por favor, compruebe la conexión de red y vuelva a intentarlo.
+alert:
+  image-update:
+    title: "Actualización disponible"
+    message: "Se publicó una imagen más reciente para {image}."
+    enable-actions: '<a href="https://dozzle.dev/guide/actions" target="_blank" rel="noreferrer noopener">Habilita las acciones</a> para descargarla y recrear el contenedor desde aquí.'
+  redirected:
+    title: Redirigido a nuevo contenedor
+    message: Dozzle le redirigió automáticamente al nuevo contenedor {containerId}.
+  similar-container-found:
+    title: Contenedor similar encontrado
+    message: >-
+      Dozzle encontró un contenedor similar {containerId} que se está ejecutando en el mismo host. ¿Quieres cambiar a él?
+  stale-ui:
+    title: Actualiza para terminar de actualizar
+    message: >-
+      Dozzle se ha actualizado. Esta página sigue ejecutando la versión anterior y se recargará sola cuando cambies de pestaña.
+title:
+  page-not-found: Página no encontrada
+  login: Autenticación requerida
+  dashboard: 1 contenedor | {count} contenedores
+  settings: Configuración
+  notifications: Notificaciones
+button:
+  back-to-dashboard: Volver al panel
+  live-logs: Ir a los registros en vivo
+  logout: Cerrar la sesión
+  login: Iniciar sesión
+  login-with: Continuar con {provider}
+  settings: Configuración
+  cancel: Cancelar
+  redirect: Redirigir
+  retry: Reintentar
+  refresh: Actualizar
+placeholder:
+  search-containers: Buscar contenedores (⌘ + K, CTRL + K)
+  find-logs: Buscar en los registros o regex
+  search: Buscar
+cloud-rail:
+  title: Dozzle Cloud
+  chat: Preguntar a Dozzle
+  metrics: Métricas
+  alerts: Alertas
+  close: Cerrar
+  hide: Ocultar la barra de cloud
+  show: Mostrar la barra de cloud
+  alerts-empty-here: No se ha disparado nada en lo que estás viendo.
+  all-activity: Toda la actividad
+  metrics-no-container: Abre un contenedor para ver su historial.
+  metrics-loading: Cargando el historial…
+  metrics-failed: No se pudo cargar el historial.
+  metrics-empty: Todavía no hay nada registrado para este intervalo.
+  metrics-peak: pico
+  metrics-bucket: promedios de {duration}
+  window-1h: 1 h
+  window-6h: 6 h
+  window-24h: 24 h
+  window-7d: 7 d
+cloud-chat:
+  title: Preguntar a Dozzle
+  close: Cerrar
+  clear: Borrar el chat
+  empty: Pregunta sobre lo que estás viendo. El asistente ve esta vista y lee estos logs.
+  thinking: Pensando…
+  doing:
+    logs: Leyendo los logs…
+    containers: Revisando los contenedores…
+    stats: Comprobando el uso de recursos…
+    inspect: Inspeccionando el contenedor…
+    notifications: Comprobando las notificaciones…
+    action: Ejecutando la acción…
+    working: Trabajando…
+  step:
+    logs: Buscando en los logs
+    containers: Revisando contenedores
+    stats: Comprobando el uso de recursos
+    inspect: Inspeccionando el contenedor
+    alerts: Revisando alertas
+    findings: Revisando hallazgos
+    events: Revisando el historial del contenedor
+    docs: Leyendo la documentación
+    notifications: Revisando notificaciones
+    action: Ejecutando la acción
+  phase:
+    reading: Leyendo la pregunta
+    reviewing: Repasando lo encontrado
+    writing: Escribiendo la respuesta
+    retrying: Tarda más de lo normal, reintentando
+  found: "{n} encontrados"
+  nothing-found: no se encontró nada
+  worked-for: Trabajó {time}
+  earlier: "{n} anteriores"
+  placeholder: Pregunta sobre estos logs
+  historical: histórico
+  n-containers: "{n} contenedores"
+  evidence: Se envía con tu pregunta
+  lines-in-view: "{n} líneas a la vista"
+  this-log: Esta línea de log
+  remove-log: Quitar esta línea de log
+  send: Enviar
+  suggest-summarize: Resume lo que está pasando
+  suggest-errors: Busca los errores y advertencias
+  suggest-next: ¿Qué debería revisar ahora?
+  error-unavailable: El asistente no está disponible ahora mismo.
+  error-not-configured: Dozzle Cloud no está vinculado, así que no hay ningún asistente al que preguntar.
+  section-ask: Asistente
+  ask-for: Preguntar a Dozzle sobre {query}
+  ask-hint: Responde con los contenedores a la vista
+  ask-shortcut: para preguntar
+cloud-search:
+  containers-section: "Contenedores"
+  section-logs: "Logs"
+  no-matches: "Ningún contenedor o comando coincide"
+  nav-hint: "navegar"
+  pin-shortcut: "anclar columna"
+  merge-shortcut: "fusionar en el flujo"
+  unmerge-shortcut: "quitar del flujo"
+  search-logs-for: 'Buscar logs por "{query}"'
+  across-containers: "indexados en todos tus contenedores"
+  connect-to-enable: "Conecta Dozzle Cloud para buscar logs"
+  enable-streaming-to-search: "Activa el streaming de logs a Cloud"
+  open-container: "abrir contenedor"
+  search-logs-shortcut: "buscar logs"
+  cloud-connected: "Cloud conectado"
+  cloud-error: "Error de conexión con Cloud"
+  results-page-title: "Búsqueda de logs"
+  no-results: "No hay líneas de log coincidentes."
+  search-failed: "La búsqueda en Cloud falló."
+  search-empty-prompt: "Escribe una consulta para buscar en los logs."
+  searching: "Buscando…"
+  hits-count: "{n} resultados"
+  window-since: "desde {time}"
+  hero-title-cloud: "Buscar contenedores y logs"
+  hero-title-plain: "Buscar contenedores"
+  hero-pill-indexed: "Índice Cloud"
+  modal-placeholder-cloud: "Buscar contenedores y logs…"
+  modal-placeholder-plain: "Buscar contenedores…"
+  container-removed: "El contenedor ha sido eliminado"
+  cta-settings: "Configuración de Cloud"
+  container-removed-pill: "eliminado"
+command-palette:
+  section-commands: Comandos
+  section-recent: "Recientes"
+  run-hint: "ejecutar comando"
+  restart-container: Reiniciar {name}
+  stop-container: Detener {name}
+  start-container: Iniciar {name}
+  update-container: Actualizar {name}
+  theme-auto: Usar tema del sistema
+  theme-light: Cambiar a tema claro
+  theme-dark: Cambiar a tema oscuro
+  toggle-compact: Alternar modo compacto
+  toggle-timestamps: Alternar marcas de tiempo
+  toggle-soft-wrap: Alternar ajuste de línea
+  toggle-stopped: Alternar contenedores detenidos
+  toggle-std: Alternar etiquetas stdout/stderr
+  toggle-scrollbars: Alternar barras de desplazamiento más pequeñas
+  open-settings: Abrir configuración
+  section-updates: "Actualizaciones disponibles"
+  section-hosts: "Hosts"
+  open-analytics: "Abrir análisis de logs"
+  clear-logs: "Borrar logs"
+  attach-shell: "Adjuntar a {name}"
+  exec-shell: "Abrir una shell en {name}"
+  open-assistant: "Preguntar al asistente"
+  check-container-updates: "Buscar actualizaciones de {name}"
+  skip-update: "Omitir esta actualización de {name}"
+  review-updates: "Revisar 1 actualización | Revisar {count} actualizaciones"
+  confirm-stop: "Pulsa ↵ de nuevo para detener {name}"
+  confirm-update: "Pulsa ↵ de nuevo para actualizar {name}"
+  confirm-hint: "confirmar"
+  open-settings-page: "Configuración: {page}"
+  open-notifications: "Abrir notificaciones"
+  open-logs: "Abrir logs"
+  state-on: "Activado"
+  state-off: "Desactivado"
+  prefix-commands: "comandos"
+  prefix-hosts: "hosts"
+  prefix-ask: "preguntar"
+  actions-hint: "acciones"
+  actions-placeholder: "Filtrar acciones…"
+  back-hint: "volver"
+settings:
+  subtitle: Preferencias para este navegador. Los cambios se guardan automáticamente.
+  subtitle-server: "Ajustes de este Dozzle, compartidos por todos los que lo usan."
+  appearance: Apariencia
+  logs: Logs
+  sidebar: Barra lateral
+  behavior: Comportamiento
+  advanced: Avanzado
+  about: Acerca de
+  general: General
+  updates: Actualizaciones
+  security: "Seguridad"
+  hosts: "Hosts"
+  login-desc: "Quién puede abrir Dozzle. Sin inicio de sesión, cualquiera que llegue a él puede leer tus logs."
+  login-off: "Sin inicio de sesión"
+  login-docs: "Guía de autenticación"
+  set-by-flags: "En este modo se configura con flags o variables de entorno."
+  hosts-found: "En este modo Dozzle encuentra estos hosts por sí mismo."
+  after-restart: "Tras reiniciar"
+  restart-pending: "1 cambio se aplica tras un reinicio | {count} cambios se aplican tras un reinicio"
+  run-setup: "Volver a ejecutar la configuración"
+  run-setup-desc: "Un recorrido guiado por inicio de sesión, acciones, hosts, Dozzle Cloud y actualizaciones. Todo lo que contiene también está en Configuración."
+  reset: Restablecer valores predeterminados
+  sponsor: Patrocinar
+  new-version: "{version} disponible"
+  update-available: "Hay una imagen más reciente disponible"
+  auto-update-on: "Dozzle se mantiene actualizado"
+  show-image-update-alert: "Alertas de actualización de imagen"
+  show-image-update-alert-desc: "Avisa cuando existe una etiqueta más nueva de una imagen en ejecución."
+  cloud-desc: Transmite logs a Dozzle Cloud para investigaciones con IA y búsqueda entre instancias.
+  locale: Idioma
+  small-scrollbars: Barras de desplazamiento finas
+  small-scrollbars-desc: "Barras de desplazamiento más finas, útiles en pantallas pequeñas."
+  show-timestamps: Mostrar marcas de tiempo
+  show-timestamps-desc: "Muestra cuándo se escribió cada línea."
+  soft-wrap: Ajuste de línea
+  soft-wrap-desc: "Ajusta las líneas largas en lugar de desplazarte de lado."
+  highlight-errors: Resaltar líneas de error
+  highlight-errors-desc: "El marcador de nivel de color siempre se muestra."
+  date-format: "Formato de fecha"
+  time-format: "Formato de hora"
+  font-size: Tamaño de fuente
+  color-scheme: Tema
+  show-stopped-containers: Mostrar contenedores parados
+  group-containers: Agrupar contenedores
+  group-containers-desc: "Por proyecto de Compose, stack de Swarm o dev.dozzle.group."
+  show-app-icons: "Iconos de apps"
+  show-app-icons-desc: "Incluidos en Dozzle, nunca se descargan de internet."
+  search: Buscar en logs con
+  search-desc: "Reemplaza la búsqueda del navegador al ver un contenedor."
+  show-std: Mostrar etiquetas de salida estándar y salida de error estándar
+  show-std-desc: "Indica si una línea proviene de stdout o de stderr."
+  automatic-redirect: Seguir contenedores recreados
+  automatic-redirect-desc: "Cuando se reemplaza un contenedor, salta al nuevo."
+  compact: Modo compacto
+  compact-desc: "Espaciado más ajustado para que quepan más líneas en pantalla."
+  size:
+    small: Pequeño
+    medium: Mediano
+    large: Grande
+  theme:
+    auto: Auto
+    dark: Oscuro
+    light: Claro
+  redirect:
+    instant: Instantáneo
+    delayed: Retrasado
+    none: Ninguno
+  grouping:
+    always: Siempre
+    at-least-2: "Grupos de 2 o más"
+    never: Nunca
+  hour:
+    auto: Auto
+    "12": "12 horas"
+    "24": "24 horas"
+  log:
+    preview: Esta es una vista previa de los registros
+    warning: Un registro de advertencia se ve así
+    complex: Esta es una entrada de registro compleja en formato json
+    simple: Este es un mensaje muy largo que por defecto se ajustará. Desactivar los ajustes suaves deshabilitará esto. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    multi-line-error:
+      start-line: Este es un mensaje de error de múltiples líneas
+      middle-line: con una segunda línea
+      end-line: y finalmente una tercera línea.
+releases:
+  features: una nueva característica | {count} características
+  bugFixes: una corrección de error | {count} correcciones
+  breaking: un cambio importante | {count} cambios importantes
+  three_parts: "{first}, {second} y {third}"
+  two_parts: "{first} y {second}"
+  latest: Último
+  no_releases: No hay lanzamientos
+  newer: "1 versión más reciente | {count} versiones más recientes"
+  all: Todas las versiones
+  updates_summary: "1 contenedor actualizado | {count} contenedores actualizados"
+  agents_mismatched: "1 agente con otra versión | {count} agentes con otra versión"
+toasts:
+  copied:
+    title: Copiado
+    message: Registro copiado al portapapeles
+analytics:
+  creating_table: Creando tabla temporal...
+  fetching_logs: Obteniendo registros de contenedores
+  loading_engine: Cargando motor SQL
+  evaluating_query: Evaluando consulta...
+  total_records: Total {count} registros.
+  showing_first: Mostrando los primeros {count}.
+  title: Análisis SQL
+  no_results: Ninguna fila coincide con la consulta.
+  columns: Columnas
+  examples: Ejemplos
+  example_all: Todos los registros
+  example_count: Número de filas
+  example_group: Conteo por {column}
+  example_by_container: Por contenedor
+  include_previous: "Incluir 1 contenedor anterior | Incluir {count} contenedores anteriores"
+  containers_count: "{count} contenedores"
+  export: Exportar
+  export_csv: Descargar CSV
+  export_json: Descargar JSON
+  query: Consulta
+  run: Ejecutar
+  results: Resultados
+  min: Mín
+  avg: Media
+  max: Máx
+  p50: P50
+  p95: P95
+  distribution_of: "Distribución de {column}"
+  rows: 1 fila | {count} filas
+updates:
+  title: Actualizaciones
+  count: 1 actualización | {count} actualizaciones
+  available: 1 actualización disponible | {count} actualizaciones disponibles
+  running: Actualizando…
+  subtitle: Estos contenedores usan una imagen más antigua que la que ofrece su registro.
+  subtitle-running: Cada host actualiza un contenedor a la vez.
+  none: Todos los contenedores usan la imagen más reciente de su etiqueta.
+  update-selected: Actualizar | Actualizar 1 | Actualizar {count}
+  self-last: Dozzle se actualiza al final y luego se reinicia.
+  read-only: Para actualizar desde aquí se necesitan las acciones de contenedor y el rol update.
+  auto: Auto
+  auto-hint: También se actualiza con la programación de actualización automática
+  auto-footnote: Añade la etiqueta {label} a un contenedor para actualizarlo con la programación de actualización automática.
+  check-only: Tiene la etiqueta {label}, así que se actualiza fuera de Dozzle.
+  scheduled-running: La actualización automática programada se está ejecutando ahora.
+  progress: "{done} de {total} terminados"
+  back: Volver
+  busy: Ya hay otra actualización en curso.
+  summary: "{updated} actualizados"
+  summary-failed: "{updated} actualizados, {failed} con error"
+  status:
+    queued: En cola
+    pulling: Descargando
+    recreating: Recreando
+    verifying: Verificando
+    done: Actualizado
+    rolled-back: Revertido
+    up-to-date: Al día
+    error: Error
+  release-notes: Notas de la versión
+  version:
+    rebuilt: reconstruida
+    unknown: Versión desconocida ({reason})
+    undeclared: la imagen no declara ninguna
+    rate-limited: límite de peticiones del registro
+    auth: el registro requiere inicio de sesión
+    failed: falló la consulta
+drawer:
+  maximize: Maximizar
+  restore: Restaurar
+terminal:
+  connecting: Conectando
+  connected: Conectado
+  closed: Desconectado
+  connection-closed: Conexión cerrada
+  not-running: El contenedor no está en ejecución
+  reconnect: Reconectar
+  attaching: Conectando a {name}
+  decrease-font: Reducir el tamaño de fuente
+  increase-font: Aumentar el tamaño de fuente
+  search: Buscar
+  no-results: Sin resultados
+  previous-match: Coincidencia anterior
+  next-match: Coincidencia siguiente
+  close-search: Cerrar búsqueda
+notifications:
+  history:
+    title: Actividad
+    loading: Cargando actividad…
+    failed: No se pudo cargar la actividad.
+    empty: No se ha disparado nada recientemente.
+    still-happening: sigue ocurriendo
+    events: "{n} eventos"
+    suppressed: "· {n} suprimidos"
+    show-lines: Muéstrame las líneas
+    show-moment: Ver los logs de ese momento
+    open-in-cloud: Abrir en Dozzle Cloud
+    fired-recently: veces recientemente
+  title: Notificaciones
+  description: Configure dónde y cuándo recibir alertas
+  destinations: Destinos
+  add-destination: Añadir destino
+  alerts: Alertas
+  add-alert: Añadir alerta
+  new-alerts: Nuevas alertas
+  prefill-name: Alertas de error
+  prefill-expression: level == "error"
+  add: Añadir
+  filter:
+    all: Todos ({count})
+    enabled: Habilitados ({count})
+    paused: Pausados ({count})
+  no-alerts: Aún no hay alertas configuradas. Cree una para comenzar.
+  no-alerts-in-filter: Ninguna alerta coincide con este filtro.
+  default-alert-created: Hemos creado una alerta predeterminada para ti. Recibirás una notificación cuando un contenedor termine con un error. Puedes editarla o pausarla cuando quieras.
+  default-alert-failed: No se pudo crear tu alerta automáticamente. Aquí tienes el formulario.
+  alert:
+    paused: Pausado
+    containers: Contenedores
+    log-filter: Filtro de registro
+    metric-filter: Métrica
+    event-filter: Evento
+    cooldown: Tiempo de espera
+    sample-window: Ventana de muestreo
+    destination: Destino
+    dispatcher-deleted: Dispatcher eliminado
+    containers-count: "en 1 contenedor | en {count} contenedores"
+    triggered-count: "Disparada una vez | Disparada {count} veces"
+    never-triggered: Nunca disparada
+    last-triggered: "Último: {time}"
+    delete-warning: ¿Eliminar esta alerta?
+    delete-cancel: Conservar
+    delete-confirm: Eliminar
+    window-meta: "ventana de {duration}"
+    cooldown-meta: "espera de {duration}"
+  destination:
+    http-webhook: HTTP Webhook
+    dozzle-cloud: Dozzle Cloud
+    edit: Editar
+    duplicate: Duplicar
+    delete: Eliminar
+    used-by: "Usado por 1 alerta | Usado por {count} alertas"
+    unused: No lo usa ninguna alerta
+    copy-of: "Copia de {name}"
+    copy-failed: No se pudo duplicar este destino
+    delete-failed: No se pudo eliminar este destino
+    delete-warning: ¿Eliminar este destino?
+    delete-warning-used: "1 alerta envía aquí y dejará de notificar. | {count} alertas envían aquí y dejarán de notificar."
+    delete-cancel: Conservar
+    delete-confirm: Eliminar
+  alert-form:
+    create-title: Crear Alerta
+    edit-title: Editar Alerta
+    description-log: Recibe una notificación cuando aparezcan líneas coincidentes en los logs de tus contenedores
+    description-metric: Recibe una notificación cuando la CPU, memoria o disco de un contenedor supere un umbral
+    description-event: Recibe una notificación cuando los contenedores arranquen, se detengan, mueran o cambien de estado
+    required: Obligatorio
+    still-needed: "Aún falta: {fields}"
+    missing:
+      container-expression: contenedores
+      condition: condición
+      destination: destino
+      name: nombre
+    alert-name: Nombre de la Alerta
+    alert-name-placeholder: ej., Errores de API de Prueba
+    alert-name-hint: Se muestra en la tarjeta de la alerta y en cada notificación que envía.
+    container-filter: Contenedores
+    container-filter-hint: Qué contenedores vigila esta alerta. Solo se consideran los contenedores en ejecución.
+    containers-match: "Coincide con 1 contenedor en ejecución: {names} | Coincide con {count} contenedores en ejecución: {names}"
+    no-containers-match: Ningún contenedor en ejecución coincide con este filtro
+    checking: Comprobando…
+    examples: "Ejemplos:"
+    use-example: Usar este ejemplo
+    seconds-unit: seg
+    log-filter: Condición de log
+    log-filter-hint: Qué líneas de log disparan la alerta.
+    logs-match: "1 línea coincidente en las últimas {window} | {count} líneas coincidentes en las últimas {window}"
+    no-logs-match: Ninguna línea coincidente en las últimas {window}
+    log-preview-hint: Escribe una condición para ver qué líneas de log recientes habrían disparado esta alerta.
+    log-scan-note: "La vista previa revisó el primer contenedor coincidente. | La vista previa revisó los primeros {count} contenedores coincidentes."
+    preview-needs-containers: Elige contenedores primero para ver una vista previa con datos reales.
+    preview-fix-expression: Corrige la expresión para ver una vista previa.
+    destination: Destino
+    no-destinations: Todavía no hay destinos configurados.
+    preview: Vista previa
+    cancel: Cancelar
+    save: Guardar
+    create: Crear Alerta
+    discard-title: ¿Descartar esta alerta?
+    discard-keep: Seguir editando
+    discard-confirm: Descartar
+    metric-filter: Condición de métrica
+    metric-filter-hint: "Compara cpu (%), memory (%), memoryUsage (bytes) o el espacio libre de mounts."
+    metric-preview-hint: Escribe una condición para ver cómo están tus contenedores ahora mismo.
+    metric-preview-note: Basado en las últimas {duration} de estadísticas recogidas por Dozzle.
+    metric-container: Contenedor
+    metric-cpu: CPU
+    metric-memory: Memoria
+    metric-window-match: Ventana
+    metric-firing: Se dispararía
+    metric-matching-now: Por encima
+    metric-no-samples: Sin datos
+    metric-no-samples-hint: Todavía no se han recogido estadísticas de los contenedores coincidentes.
+    metric-would-fire: "Se dispararía para 1 contenedor ahora mismo | Se dispararía para {count} contenedores ahora mismo"
+    metric-would-not-fire: Ningún contenedor supera el umbral ahora mismo
+    sample-window-label: Ventana de muestreo
+    sample-window-hint: "Se dispara cuando la condición se mantiene durante {duration}"
+    cooldown-label: Tiempo de espera
+    cooldown-hint: "{duration} entre alertas por contenedor"
+    no-cooldown: Sin tiempo de espera
+    alert-type: Tipo de alerta
+    log-alert: Alerta de registro
+    metric-alert: Alerta de métrica
+    event-alert: Alerta de evento
+    log-alert-description: Filtrar líneas en los logs de contenedores
+    metric-alert-description: Vigilar CPU, memoria y disco
+    event-alert-description: Reaccionar a arranques, paradas y cambios de estado
+    type-switch-warning: Al guardar se reemplazará la condición {type} de esta alerta y se perderá.
+    event-filter: Condición de evento
+    event-filter-hint: Qué eventos de contenedor disparan la alerta.
+    event-matches: "Coincide con 1 de estos eventos | Coincide con {count} de estos eventos"
+    event-matches-none: No coincide con ninguno de estos eventos
+    event-preview-hint: Escribe una condición para ver qué eventos de contenedor detectaría.
+    event-preview-note: Eventos de ejemplo, no un histórico. Los eventos de Docker se evalúan en el momento.
+  destination-form:
+    create-title: Añadir Destino
+    edit-title: Editar Destino
+    description: ¿Dónde deben enviarse las notificaciones?
+    name: Nombre
+    name-placeholder: ej., Slack de Producción
+    name-hint: Así se lista este destino al elegir uno para una alerta.
+    name-taken: Otro destino ya usa este nombre.
+    still-needed: "Aún falta: {fields}"
+    missing:
+      name: nombre
+      url: URL del webhook
+      template: plantilla
+    discard-title: ¿Descartar este destino?
+    discard-keep: Seguir editando
+    discard-confirm: Descartar
+    type: Tipo
+    webhook-title: HTTP Webhook
+    webhook-description: Slack, Discord, endpoint personalizado
+    cloud-title: Dozzle Cloud
+    cloud-description: Notificaciones push, alertas por correo electrónico y resúmenes con IA
+    webhook-url: URL del Webhook
+    webhook-url-placeholder: https://hooks.foo.com/services/...
+    webhook-url-invalid: Introduce una URL http:// o https:// completa.
+    api-key: Clave API
+    payload-format: Carga útil
+    format-slack: Slack
+    format-discord: Discord
+    format-ntfy: ntfy
+    format-custom: Personalizado
+    format-replace-warning: Esto reemplaza la plantilla que has escrito.
+    format-replace-confirm: Reemplazar
+    template: Plantilla
+    template-hint: Sintaxis de plantilla Go
+    template-placeholder: Cuerpo JSON con marcadores de plantilla Go
+    payload-mode-json: JSON válido. Cada valor se renderiza y escapa por ti.
+    payload-mode-raw: No es JSON, así que el cuerpo entero se envía como texto renderizado.
+    payload-mode-unbalanced: Acción de plantilla sin cerrar.
+    payload-mode-empty: Una plantilla vacía envía la notificación completa como JSON.
+    variables: Variables disponibles
+    variables-all: Todas las alertas
+    variables-log: Solo alertas de log
+    variables-metric: Solo alertas de métrica
+    variables-event: Solo alertas de evento
+    variables-scope-hint: Los campos fuera de "Todas las alertas" solo existen para su propio tipo; usarlos en otro falla al enviar.
+    headers: Encabezados Personalizados
+    headers-hint: Encabezados HTTP opcionales (ej. Authorization)
+    header-name: Nombre del encabezado
+    header-value: Valor del encabezado
+    add-header: Añadir Encabezado
+    remove-header: Quitar cabecera
+    test: Probar
+    test-success: Prueba exitosa
+    test-unsupported: "Esta plantilla falla con las alertas de tipo {kinds}, así que no se enviarán aquí."
+    cancel: Cancelar
+    close: Cerrar
+    save: Guardar
+    add: Añadir Destino
+    cloud-exists: Dozzle Cloud ya está vinculado
+    link-cloud: Vincular Cuenta
+    link-cloud-button: Vincular Dozzle Cloud
+    cloud-settings-link: Configuración de Dozzle Cloud
+    cloud-checking: Verificando estado de la nube...
+    cloud-relink: Su clave API es inválida o ha expirado. Por favor, elimine y vincule su cuenta de nuevo.
+    cloud-unavailable: Dozzle Cloud no está disponible temporalmente. Inténtalo de nuevo más tarde.
+  empty-state:
+    title: Comenzar con las notificaciones
+    description: Elija cómo desea recibir alertas cuando sus contenedores necesiten atención.
+    cloud-subtitle: Resúmenes con IA, control remoto y más
+    webhook-subtitle: Envía alertas a cualquier endpoint
+  cloud-link-success:
+    title: Dozzle Cloud Vinculado
+    message: Su instancia se ha conectado correctamente. Puede desvincularla en la configuración o consultar su uso en cualquier momento.
+cloud:
+  title: Dozzle Cloud
+  description: Controle sus contenedores de forma remota y use IA para investigar problemas en su clúster.
+  pitch:
+    findings: Análisis diario con IA de sus errores y advertencias
+    alerts: Alertas en tiempo real por caídas y umbrales
+    control: Inicie, detenga e inspeccione contenedores desde cualquier lugar
+  learn-more: Más información
+  link-instance: Vincular instancia
+  relink-instance: Revincular instancia
+  connected: Conectado
+  pro-badge: Dozzle Cloud Pro
+  locked-on-this-plan: Disponible con Dozzle Cloud Pro
+  plan: Plan
+  usage: Eventos
+  usage-agent-messages: Chats del agente
+  usage-log-bytes: Datos indexados
+  dashboard: Panel
+  settings: Configuración
+  error: Error de conexión. Por favor, revincule su instancia.
+  error-unavailable: Dozzle Cloud no está disponible temporalmente. Inténtalo de nuevo más tarde.
+  unlink: Desvincular
+  unlink-confirm: ¿Está seguro de que desea desvincular de Dozzle Cloud? Esto eliminará todos los destinos de notificación en la nube.
+  privacy:
+    details-link: "Qué se envía"
+    toggle: "Transmitir registros y métricas a Dozzle Cloud"
+    sends-heading: "Mientras esto esté activado, sus contenedores envían continuamente:"
+    sends-logs: "Líneas de registro, a medida que se escriben"
+    sends-metrics: "Uso de CPU, memoria, red y disco, promediado en 30 segundos"
+    never-heading: "Nunca se envía:"
+    never-env: "Variables de entorno"
+    off-note: "Desactívelo para mantener los registros y las métricas en esta instancia. Las alertas que haya configurado se siguen entregando y el acceso remoto a los contenedores sigue funcionando."
+    per-container: "Detenga los registros de un solo contenedor con la etiqueta: dev.dozzle.cloud.min_level=disabled"
+    required-for: "Necesario para investigaciones con IA, búsqueda de registros e historial de recursos."
+  welcome:
+    watching-title: "Cloud vigila tus logs para que tú no tengas que hacerlo"
+    watching-body: "Cada mañana el análisis diario lee los errores y avisos que produjeron tus contenedores, ordena lo que merece la pena arreglar y publica los hallazgos. Nada que configurar."
+    scan-paused: "Análisis en pausa"
+    paused-title: "Cloud podrá vigilar tus logs en cuanto actives el streaming"
+    paused-body: "El análisis diario lee tus errores y avisos cada mañana y publica lo que merece la pena arreglar. No tiene nada que leer mientras el streaming de logs esté desactivado."
+    streaming-off: "El streaming de logs está desactivado, así que Cloud no recibe nada de esta instancia."
+    privacy: "Los logs y las métricas de contenedores salen de tu instancia. Las variables de entorno nunca, y puedes excluir cualquier contenedor."
+    privacy-link: "Qué se envía"
+    beat-now: "Ahora"
+    beat-now-detail: "Cloud empieza a recopilar errores y avisos de tus contenedores."
+    beat-tomorrow: "{day} por la mañana"
+    beat-tomorrow-detail: "Tus primeros hallazgos aparecen en Cloud y en tu correo."
+    beat-after: "Cada día después"
+    beat-after-detail: "Los hallazgos siguen abiertos hasta que cesan los errores que los provocan."
+    next-alerts: "Siguiente: alertas en tiempo real"
+    push-title: "Entérate en el momento en que algo se rompe"
+    push-body: "El análisis diario es un resumen una vez al día. Para todo lo que querrías saber a las 3 de la madrugada, activa las notificaciones push."
+    recommended: "Recomendado"
+    lifecycle-desc: "Caídas, healthchecks fallidos, kills por OOM y reinicios."
+    metrics-desc: "CPU, memoria y disco que superan un umbral y se mantienen ahí."
+    logs-desc: "Detectar líneas de error y fatal en cuanto llegan."
+    logs-caution: "La categoría más ruidosa, y la única sin tiempo de espera, así que un contenedor en bucle de caídas notifica en cada línea. Empieza por el ciclo de vida y añade estas cuando sepas qué contenedores son ruidosos."
+    alerts-go-to: "Las alertas van a"
+    your-cloud-account: "tu cuenta de Cloud"
+    change: "Cambiar"
+    chat-also: "Recíbelas también en el teléfono por Telegram o Discord."
+    chat-connect: "Conectar"
+    turn-on: "Activar 1 alerta | Activar {count} alertas"
+    turn-on-short: "Activar"
+    continue-without: "Continuar sin alertas"
+    skip-alerts: "Ahora no"
+    ready: "Listo"
+    done-title: "Todo preparado"
+    done-body: "Aquí es donde aparece cada tipo de notificación."
+    where-findings: "Hallazgos diarios"
+    where-findings-detail: "Ordenados en la página de Hallazgos y enviados por correo. Primer análisis el {day} por la mañana."
+    open-findings: "Hallazgos"
+    where-alerts: "Alertas en tiempo real"
+    where-alerts-detail: "{rules}, enviadas a {destination}."
+    rule-plural: "1 regla | {count} reglas"
+    where-alerts-off: "Desactivado. Solo sabrás de Cloud una vez al día."
+    where-tuning: "Ajuste por contenedor"
+    where-tuning-detail: "Acota, silencia o elimina cualquier regla desde la página de Notificaciones."
+    done: "Hecho"
+    steps:
+      watching: "Qué hace Cloud"
+      alerts: "Alertas en tiempo real"
+      done: "Dónde aparece todo"
+    signals:
+      exited: "Contenedor terminado con error"
+      unhealthy: "Contenedor pasó a unhealthy"
+      oom: "Terminado por el kernel (OOM)"
+      restart: "Contenedor reiniciado"
+      updated: "Contenedor actualizado por Dozzle"
+      cpu: "CPU por encima del 90% durante 5 minutos"
+      memory: "Memoria por encima del 90% durante 5 minutos"
+      disk: "Volumen por encima del 85% lleno"
+      disk-free: "Volumen con menos de 1 GB libre"
+      fatal: "Cualquier línea fatal"
+      error: "Cualquier línea de error"
+setup:
+  title: "Configurar Dozzle"
+  next: "Siguiente"
+  back: "Atrás"
+  finish-later: "Terminar más tarde"
+  close: "Cerrar"
+  copy: "Copiar"
+  steps:
+    login: "Inicio de sesión"
+    login-note: "Haga esto primero"
+    actions: "Acciones y shell"
+    cloud: "Dozzle Cloud"
+    cloud-note: "Opcional"
+    hosts: "Hosts"
+    hosts-note: "Opcional"
+    update: "Actualización automática"
+    update-note: "Requiere acciones"
+    restart: "Reiniciar"
+  login:
+    title: "Activar el inicio de sesión"
+    subtitle: "Cualquiera que pueda acceder a Dozzle puede leer sus logs. Protéjalo antes que nada."
+    no-data-title: "/data no está montado"
+    no-data-body: "Los usuarios y la configuración se guardan en /data. Sin un volumen se pierden la próxima vez que se recree el contenedor. Monte uno y vuelva a comprobar."
+    check-again: "Comprobar de nuevo"
+    tab-account: "Cuenta de Dozzle"
+    tab-proxy: "Mi proxy"
+    tab-oidc: "OIDC"
+    username: "Nombre de usuario"
+    email: "Correo electrónico"
+    optional: "(opcional)"
+    password: "Contraseña"
+    confirm: "Confirmar contraseña"
+    password-hint: "Al menos 8 caracteres. Letras, números, puntos, guiones y guiones bajos en el nombre de usuario."
+    mismatch: "Las contraseñas no coinciden."
+    saved-volume: "Guardado en un volumen montado"
+    after-restart: "El inicio de sesión se activa tras el reinicio"
+    "on": "El inicio de sesión está activado"
+    users-exist: "Ya existe un users.yml. Establezca el proveedor de autenticación en simple para usarlo."
+    create-account: "Crear cuenta"
+    proxy-body: "Authelia, Authentik, Cloudflare Access y similares inician la sesión de los usuarios y luego pasan el nombre de usuario a Dozzle en la cabecera Remote-User."
+    proxy-warning-title: "Publique solo el proxy"
+    proxy-warning-body: "Dozzle confía en esa cabecera venga de quien venga. Si su propio puerto es accesible, cualquiera puede hacerse pasar por cualquier usuario."
+    proxy-docs: "Guía de proxy de reenvío"
+    use-proxy: "Usar mi proxy"
+    oidc-body: "OIDC necesita un client secret, así que aquí no se guarda nada. Añada esto a su archivo compose y vuelva a crear el contenedor."
+    oidc-docs: "Guía de OpenID Connect"
+    skip: "Continuar sin inicio de sesión"
+    manual-restart: "Dozzle no puede reiniciarse solo aquí. Reinicie el contenedor para activar el inicio de sesión, o configúrelo en su archivo compose."
+    restart-hint: "Llegará a la página de inicio de sesión. La configuración continúa después de iniciar sesión."
+  actions:
+    title: "Acciones y shell"
+    subtitle: "Decida qué puede hacer Dozzle con sus contenedores."
+    example-status: "Salió (1) hace 2 minutos"
+    example-restart: "Reiniciar"
+    example: "Ejemplo"
+    actions-label: "Iniciar, detener y reiniciar"
+    actions-desc: "Arregle un contenedor caído desde la página donde encontró el error."
+    shell-label: "Shell"
+    shell-desc: "Conéctese a un contenedor o ejecute comandos dentro de él."
+    shell-warning: "El acceso shell a un contenedor suele equivaler al acceso al host. Déjelo desactivado a menos que lo necesite."
+    locked: "Definido por {env}"
+    window-closed: "Sin inicio de sesión, la configuración solo acepta cambios en los primeros 15 minutos de una instalación nueva. Define estos valores con variables de entorno o activa antes el inicio de sesión."
+    window-closed-env: "Sin inicio de sesión, la configuración solo acepta cambios en los primeros 15 minutos de una instalación nueva. Define {envs} en tu archivo compose o activa antes el inicio de sesión."
+    no-access: "Su cuenta no puede cambiar estos ajustes."
+    restart-note: "Estos cambios se aplican cuando Dozzle se reinicia."
+  hosts:
+    title: "Añadir otro host"
+    subtitle: "Ve los contenedores de tus otras máquinas desde este Dozzle. Ejecuta un agente en cada una y añade aquí su dirección."
+    run-title: "Ejecutar el agente"
+    run-body: "En la otra máquina, añade esto a un archivo compose y arráncalo. Mantén el puerto 7007 en una red privada."
+    custom-cert: "Este Dozzle usa su propio certificado, así que el agente necesita el mismo par o rechazará la conexión."
+    cert-docs: "Guía de certificados"
+    connect-title: "Conectarse"
+    address: "Dirección"
+    name: "Nombre"
+    optional: "(opcional)"
+    add: "Añadir host"
+    connect-note: "Dozzle se conecta antes de guardar. El host aparece al momento, sin reiniciar."
+    added: "{name} está conectado."
+    list-title: "Agentes"
+    connected: "Conectado"
+    offline: "Sin conexión"
+    remove: "Quitar"
+    skip: "Ahora no"
+    error-exists: "Ese agente ya está añadido."
+    error-duplicate: "Esa máquina ya está conectada como otro host. Si este agente comparte el motor de Docker con él, dale al agente su propio DOZZLE_HOST_ID."
+    error-connect: "No se pudo conectar con el agente: {reason}"
+    error-cert: "El agente tiene un certificado distinto al de este Dozzle. Copia de nuevo el fragmento, actualiza el agente y vuelve a crearlo."
+    error-cert-custom: "El agente no tiene el certificado propio de este Dozzle. Dale al agente los mismos archivos de certificado y clave y vuelve a crearlo."
+    error-unsupported-mode: "En este modo no se pueden añadir ni quitar hosts desde aquí."
+    error-invalid: "Esa dirección o ese nombre no es válido."
+    error-rate-limited: "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
+    error-env-agent: "Este agente está definido con DOZZLE_REMOTE_AGENT, así que solo se puede quitar allí."
+    error-not-found: "Ese agente ya no está en la lista."
+    error-custom-cert: "Este Dozzle ya usa un certificado propio, así que no hay ningún certificado privado que crear."
+    private-label: "Certificado privado"
+    private-desc: "Solo este Dozzle puede conectarse al agente. Los demás agentes no se ven afectados."
+    private-warning: "Este fragmento contiene una clave privada. Trátala como una contraseña."
+    private-pill: "privado"
+    private-error: "No se pudo crear un certificado privado, así que se usa el compartido. {reason}"
+    private-missing: "Este Dozzle aún no tiene certificado privado. Vuelve a activar Certificado privado y reinténtalo."
+  cloud:
+    title: "Conectar Dozzle Cloud"
+    subtitle: "Entérese cuando algo falla sin tener una pestaña abierta."
+    alerts-title: "Alertas en cuanto algo falla"
+    alerts-body: "Caídas, OOM kills y picos de errores, enviados a Telegram, Discord, Slack o por correo electrónico."
+    chat-title: "Pregunte qué falló desde su teléfono"
+    chat-body: "Escriba al bot de Telegram o Discord. Lee sus logs y, con las acciones activadas, reinicia un contenedor cuando usted lo confirma."
+    updates-title: "Actualizaciones que se comprueban"
+    updates-body: "Tras cada actualización automática, Dozzle Cloud compara los errores con los de antes y ofrece revertirla si empeoraron."
+    connect: "Conectar Dozzle Cloud"
+    learn-more: "Más información"
+    skip: "Ahora no"
+  update:
+    pill-on: "Usa acciones · activado"
+    pill-pending: "Se activa con las acciones"
+    title: "Mantén los contenedores al día"
+    subtitle: "A una hora tranquila, Dozzle busca imágenes más nuevas y se actualiza a sí mismo y a los contenedores que elijas. Los ajustes, usuarios y alertas se mantienen."
+    auto-label: "Actualizar automáticamente"
+    auto-desc: "Busca imágenes más recientes y actualiza Dozzle y los contenedores de abajo cuando las hay."
+    when-label: "Cuándo"
+    time-label: "Hora"
+    server-time: "Usa la zona horaria del servidor."
+    daily: "Diariamente"
+    weekly: "Semanalmente el domingo"
+    version-label: "Versión"
+    update-now: "Actualizar ahora"
+    pulling: "Descargando la nueva imagen"
+    up-to-date: "Dozzle ya está actualizado."
+    restarting: "Dozzle se está reemplazando con la nueva versión."
+    restarting-hint: "La página se recargará en cuanto responda la nueva versión."
+    needs-actions: "Actualizar ahora funciona una vez que las acciones estén activadas, después del reinicio."
+    reason-pinned-tag: "Usas una etiqueta de versión fija, así que no hay nada más reciente que descargar. Usa una etiqueta como latest para recibir actualizaciones."
+    reason-unsupported: "Dozzle no encuentra su propio contenedor aquí, así que no puede reemplazarse a sí mismo."
+    reason-swarm-worker: "Dozzle se ejecuta como servicio de Swarm en un nodo worker. Solo un manager puede actualizar el servicio, así que ejecuta Dozzle en un manager o actualízalo con docker service update."
+    pull-denied: "No se pudo descargar {image}. Puede que solo exista en esta máquina o que el registro necesite docker login."
+  restart:
+    title: "Reiniciar Dozzle"
+    subtitle: "Estos cambios están guardados y empiezan a funcionar tras un reinicio."
+    change-auth: "Inicio de sesión"
+    "on": "Activado"
+    "off": "Desactivado"
+    button: "Reiniciar Dozzle"
+    restarting: "Reiniciando Dozzle"
+    restarting-hint: "La página se recargará en cuanto Dozzle vuelva."
+    slow-title: "Esto está tardando un poco"
+    slow-body: "Dozzle aún no ha vuelto. Revise el contenedor y luego recargue."
+    reload: "Recargar"
+    manual: "Dozzle no puede reiniciarse solo aquí. Reinicie el contenedor o defina estos valores en su archivo compose."
+    done-title: "Todo listo"
+    done-body: "Nada necesita un reinicio. Puede volver aquí desde Configuración cuando quiera."
+    nothing-title: "Nada que reiniciar"
+    nothing-body: "Esta vez no se configuró ningún paso. Abre el asistente desde Configuración cuando quieras."
+    done: "Hecho"
+  error:
+    generic: "Algo salió mal. Inténtelo de nuevo."
+    load: "No se pudo cargar la configuración. Inténtelo más tarde."
+    conflict: "Esto ya está definido o fijado por una variable de entorno."
+    no-data: "/data no está montado, así que no se puede guardar."
+    window-closed: "Sin inicio de sesión, la configuración solo acepta cambios en los primeros 15 minutos de una instalación nueva. Activa el inicio de sesión con variables de entorno."
+mcp-authorize:
+  title: "Autorizar cliente MCP"
+  subtitle: "{client} quiere usar Dozzle en tu nombre."
+  unnamed-client: "Un cliente sin nombre"
+  redirect-label: "Te devuelve a"
+  access-label: "Acceso"
+  access-value: "Leer contenedores, logs y estadísticas"
+  user-label: "Sesión iniciada como"
+  hint: "Permite solo un cliente que acabes de conectar tú mismo y comprueba que la dirección de arriba es la que esperas."
+  allow: "Permitir"
+  deny: "Denegar"
+  return: "Volver al cliente"
+  redirecting: "Volviendo al cliente. Puedes cerrar esta pestaña cuando termine."
+  failed: "No se pudo completar esta solicitud."
+mobile-nav:
+  label: "Principal"
+  home: "Inicio"
+  browse: "Explorar"
+  back: "Atrás"
+time-range:
+  title: "Intervalo de tiempo"
+  live: "En vivo"
+  last-15m: "Últimos 15 minutos"
+  last-1h: "Última hora"
+  last-6h: "Últimas 6 horas"
+  last-24h: "Últimas 24 horas"
+  custom: "Intervalo personalizado"
+  from: "Desde"
+  to: "Hasta"
+  keep-following: "Seguir en vivo"
+  volume: "Volumen de logs"
+  errors: "Errores"
+  bucket: "{lines} líneas · {errors} errores"
+  not-scanned: "sin leer"
+  invalid: "El final debe ser posterior al inicio."
+  show: "Mostrar logs"
+  edge-start: "Desde"
+  edge-end: "Hasta"
+  show-earlier: "mostrar antes"
+  show-later: "mostrar después"
+  to-now: "hasta ahora"
+  shift-earlier: "Ventana anterior"
+  shift-later: "Ventana siguiente"
+  last-short: "Últimos {span}"
+  since-short: "Desde {time}"
+  custom-hint: "Elige los días y luego las horas. Horas en {zone}."
+  keep-following-hint: "Deja el final abierto y sigue mostrando líneas nuevas."
+  previous-month: "Mes anterior"
+  next-month: "Mes siguiente"
+  empty-range: "No hay logs en este intervalo"
+  empty-range-hint: "No se escribió nada entre {from} y {to}."
+  empty-since: "No hay logs desde {time}"
+  empty-since-hint: "Las líneas nuevas aparecen aquí en cuanto se escriben."
+  jump-before: "Líneas anteriores · {time}"
+  jump-after: "Líneas posteriores · {time}"
+  empty-window: "No hay logs en esta ventana"
+update-marker:
+  updated: "Actualizado"
+  rolled-back: "Revertido"
+  undone: "Actualización deshecha"
+  roll-back: "Revertir"
+  by:
+    schedule: "por la programación de actualizaciones"
+    dozzle: "desde Dozzle"
+    cloud: "desde Dozzle Cloud"
+  verdict:
+    pending: "Dozzle Cloud está vigilando esta actualización"
+    clean: "Parece correcta"
+    regressed: "Parece rota"
+    unsure: "Puede tener un problema"
+    rolled_back_by_dozzle: "Dozzle restauró el contenedor anterior"
+  decision:
+    rolled_back: "Revertida"
+    kept: "Conservada"
+auto-update:
+  which-label: "Qué contenedores"
+  mode-off: "Solo Dozzle"
+  mode-off-desc: "Los demás contenedores se comprueban y esperan a que los actualices."
+  mode-all: "Todo"
+  risky: "{count} contenedor guarda datos en un volumen con nombre. Una base de datos puede pasar a una versión que no lea sus datos. | {count} contenedores guardan datos en volúmenes con nombre. Una base de datos puede pasar a una versión que no lea sus datos."
+  containers-still: "Los demás contenedores se siguen actualizando con este horario."
+  needs-actions: "Nada se actualiza solo mientras las acciones de contenedores estén desactivadas."
+  containers: "Contenedores"
+  status-current: "Al día"
+  status-available: "Actualización disponible"
+  status-pending: "Sin comprobar todavía"
+  status-off: "Sin comprobar"
+  status-pinned: "Fijado a un digest"
+  status-local: "Construido localmente"
+  status-private: "Registro privado"
+  status-unknown: "No se puede comprobar"
+  safety-title: "Red de seguridad"
+  safety-verify: "Cada actualización se vigila y se revierte si el nuevo contenedor falla."
+  safety-cleanup: "La imagen antigua se elimina después. Se conserva una imagen anterior para revertir."
+  safety-skip: "Se omiten las imágenes fijadas a un digest, construidas localmente o de un registro privado sin credenciales."
+  learn-more: "Cómo funciona la actualización automática"
+  footnote: "{link} decide qué contenedores se actualizan solos."
+  footnote-link: "Configuración → Actualizaciones"
+  mode-labelled: "Contenedores con etiqueta"
+  mode-labelled-desc: "Más los contenedores con la etiqueta {label}."
+  mode-all-desc: "Todos los contenedores, salvo los que tengan la etiqueta {label}."
+  risky-hint: "Ponle a uno la etiqueta {label} para dejarlo fuera."
+  empty: "Ningún contenedor se actualiza solo. Ponle a uno la etiqueta {label} para añadirlo."
+inspect:
+  overview: "Resumen"
+  ports: "Puertos"
+  mounts: "Montajes"
+  env: "Entorno"
+  labels: "Etiquetas"
+  id: "ID"
+  command: "Comando"
+  created: "Creado"
+  started: "Iniciado"
+  finished: "Finalizado"
+  restart-policy: "Política de reinicio"
+  network: "Red"
+  memory-limit: "Límite de memoria"
+  cpu-limit: "Límite de CPU"
+  unlimited: "Ilimitado"
+  oom-killed: "Terminado por OOM"
+  exit-code: "Salida {code}"
+  restarts: "Reinicios: {count}"
+  show-value: "Mostrar valor"
+  hide-value: "Ocultar valor"
+  env-hidden: "Los valores están ocultos. Leerlos requiere acceso a la shell."
+  load-failed: "No se pudieron cargar los detalles del contenedor."
+  networks: "Redes"
+  container-count: "1 contenedor | {count} contenedores"
+  subnet: "Subred"
+  gateway: "Puerta de enlace"
+  ip-usage: "IPs en uso"
+  connected-containers: "Contenedores conectados"
+  this-container: "este contenedor"
+  driver: "Driver"
+  scope: "Ámbito"
+  driver-options: "Opciones del driver"
+  mounted-by: "Montado por"
+  details-failed: "No se pudieron cargar los detalles."
+  size: "Tamaño"
+  mountpoint: "Punto de montaje"
+reclaim:
+  clean-up: "Limpiar"
+  free-up: "Liberar {size}"
+  confirm-title: "¿Liberar {size} en {host}?"
+  cannot-undo: "Esto no se puede deshacer."
+  images-repull: "Un stack detenido vuelve a descargar sus imágenes en su próximo inicio."
+  volumes-warning: "1 volumen guarda datos que ningún contenedor usa ahora mismo. Borrarlo elimina esos datos, como una base de datos cuyo contenedor se eliminó. | {count} volúmenes guardan datos que ningún contenedor usa ahora mismo. Borrarlos elimina esos datos, como una base de datos cuyo contenedor se eliminó."
+  volumes-confirm: "Lo entiendo, borrar los volúmenes"
+  delete: "Borrar"
+  deleting: "Liberando {size}…"
+  freed: "{size} liberados"
+  failed: "La limpieza falló"
+  agent-too-old: "Este agente aún no puede limpiar. Actualízalo a la última versión."
+  preview-note: "La limpieza vuelve a comprobar al ejecutarse, así que también se borra todo lo que deje de usarse antes."
+  preview-failed: "No se pudieron listar."
+  preview-agent-too-old: "Actualiza este agente para ver la lista."
+  enable-actions: "Activa las acciones de contenedor para limpiar desde aquí."
+  schedule-label: "Limpiar automáticamente"
+  scheduled-run: "Limpieza programada"
+  schedule-desc: "Imágenes sin usar, contenedores detenidos y caché de compilación en todos los hosts. Los volúmenes nunca se eliminan."
+  last-run: "La última ejecución liberó {size} {when}."
+  last-run-failed: "{count} host no se pudo limpiar, revisa los logs. | {count} hosts no se pudieron limpiar, revisa los logs."
